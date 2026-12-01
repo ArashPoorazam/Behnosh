@@ -102,8 +102,11 @@ export function orbitPose(
   progress: number,
   time = 0,
   compact = false,
+  entranceAspect?: number,
 ): OrbitPose {
-  const p = clamp(progress);
+  const p = clamp(
+    entranceAspect === undefined ? progress : (progress - 0.18) / 0.82,
+  );
   if (
     !cached ||
     cached.p !== p ||
@@ -121,5 +124,21 @@ export function orbitPose(
     }
     cached = { p, time, compact, poses };
   }
-  return cached.poses[index];
+  const pose = cached.poses[index];
+  if (entranceAspect === undefined) return pose;
+  const entrance = smooth(progress / 0.18);
+  const halfWidth =
+    (10.8 * Math.tan((17 * Math.PI) / 180) * entranceAspect) /
+    Math.min(1, entranceAspect * 0.78);
+  const centeredX =
+    pose.x - smooth((p - 0.68) / 0.32) * (compact ? 1.75 * 0.7 : 1.75);
+  return {
+    ...pose,
+    x:
+      index < 2
+        ? mix((index === 0 ? -1 : 1) * (halfWidth + 3), centeredX, entrance)
+        : centeredX,
+    y: pose.y + (compact ? 1.15 : 0),
+    visible: pose.visible && progress > 0,
+  };
 }

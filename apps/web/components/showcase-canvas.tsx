@@ -1,8 +1,9 @@
 "use client";
+import { ProductStudio } from "./product-studio";
+import { useProductTextures } from "./use-product-textures";
 import { Canvas, useFrame, useLoader, useThree } from "@react-three/fiber";
 import { GLTFLoader } from "three/examples/jsm/loaders/GLTFLoader.js";
-import { RoomEnvironment } from "three/examples/jsm/environments/RoomEnvironment.js";
-import { Box3, Group, PMREMGenerator, Vector3, MathUtils } from "three";
+import { Box3, Group, Vector3, MathUtils, PerspectiveCamera } from "three";
 import {
   Component,
   Suspense,
@@ -19,6 +20,12 @@ import {
   type FruitKind,
 } from "@/lib/showcase";
 import { orbitPose } from "@/lib/orbit";
+import {
+  CAN_HERO_CAMERA,
+  CAN_HERO_HEIGHT,
+  canHeroGroupPose,
+  canHeroPose,
+} from "@/lib/can-hero-motion";
 import { FruitMesh } from "./fruit-mesh";
 class Boundary extends Component<
   { children: ReactNode; onError: () => void },
@@ -35,46 +42,29 @@ class Boundary extends Component<
     return this.state.failed ? null : this.props.children;
   }
 }
-function Studio() {
-  const { gl, scene } = useThree();
-  useEffect(() => {
-    const pmrem = new PMREMGenerator(gl);
-    const room = new RoomEnvironment();
-    const target = pmrem.fromScene(room, 0.03);
-    scene.environment = target.texture;
-    scene.environmentIntensity = 1.1;
-    room.dispose();
-    pmrem.dispose();
-    return () => {
-      scene.environment = null;
-      target.dispose();
-    };
-  }, [gl, scene]);
-  return (
-    <>
-      <ambientLight intensity={0.55} />
-      <directionalLight position={[-4, 5, 5]} intensity={2.2} />
-      <directionalLight position={[4, 2, 0]} intensity={1.5} />
-    </>
-  );
-}
+
 function Product({
   item,
   index,
-  onReady,
   progress,
   hero,
+  enterFromSides,
+  referenceMotion = false,
   selected = true,
 }: {
   selected?: boolean;
   progress?: RefObject<number>;
   hero?: boolean;
+  enterFromSides?: boolean;
+  referenceMotion?: boolean;
   item: SceneProduct;
   index: number;
-  onReady: () => void;
 }) {
   const gltf = useLoader(GLTFLoader, modelUrl(item.asset));
+  useProductTextures(gltf.scene);
   const group = useRef<Group>(null);
+  const canMotion = useRef<Group>(null);
+  const float = useRef<Group>(null);
   const presence = useRef(selected ? 1 : 0);
   const aspect = useThree((s) => s.size.width / s.size.height);
   const model = useMemo(() => {
@@ -84,15 +74,31 @@ function Product({
     scene.position.sub(box.getCenter(new Vector3()));
     return { scene, scale: 3.45 / size.y };
   }, [gltf]);
-  useEffect(() => {
-    onReady();
-  }, [onReady]);
   useFrame(({ clock, pointer }, delta) => {
     if (!group.current) return;
-    const t = clock.getElapsedTime();
+    const t = clock.elapsedTime;
     const o = group.current;
+    if (referenceMotion && progress && canMotion.current && float.current) {
+      const parent = canHeroGroupPose(progress.current);
+      const pose = canHeroPose(index, progress.current, t);
+      o.visible = true;
+      o.position.set(parent.x, 0, 0);
+      o.rotation.set(0, parent.turn, 0);
+      o.scale.setScalar(1);
+      canMotion.current.position.set(pose.x, pose.y, pose.z);
+      canMotion.current.rotation.set(0, 0, pose.tilt);
+      float.current.position.y = pose.floatY;
+      float.current.rotation.set(pose.pitch, pose.yaw, pose.roll);
+      return;
+    }
     if (hero && progress) {
-      const pose = orbitPose(index, progress.current, t, aspect < 1.1);
+      const pose = orbitPose(
+        index,
+        progress.current,
+        t,
+        aspect < 1.1,
+        enterFromSides ? aspect : undefined,
+      );
       o.visible = pose.visible;
       o.position.set(pose.x, pose.y * Math.max(1, 1 / aspect), pose.z);
       o.rotation.set(
@@ -134,8 +140,14 @@ function Product({
       rotation={item.rotation}
       scale={selected ? (item.scale ?? 1) : 0}
     >
-      <group scale={model.scale}>
-        <primitive object={model.scene} dispose={null} />
+      <group ref={canMotion}>
+        <group ref={float}>
+          <group
+            scale={model.scale * (referenceMotion ? CAN_HERO_HEIGHT / 3.45 : 1)}
+          >
+            <primitive object={model.scene} dispose={null} />
+          </group>
+        </group>
       </group>
     </group>
   );
@@ -173,26 +185,64 @@ function Composition({
   onReady,
   progress,
   hero,
+  enterFromSides,
+  referenceMotion,
   activeAsset,
+  onError,
 }: {
+  onError: () => void;
   activeAsset?: string;
   progress?: RefObject<number>;
   hero?: boolean;
+  enterFromSides?: boolean;
+  referenceMotion?: boolean;
   products: SceneProduct[];
   fruit?: FruitKind;
   onReady: () => void;
 }) {
   const { width, height } = useThree((s) => s.size);
+  const { gl, scene, camera, advance } = useThree();
+  const desktopHero = !!hero && !!referenceMotion;
+  useEffect(() => {
+    if (!(camera instanceof PerspectiveCamera)) return;
+    camera.position.z = desktopHero
+      ? CAN_HERO_CAMERA.distance
+      : hero
+        ? 10.8
+        : 8.6;
+    camera.fov = desktopHero ? CAN_HERO_CAMERA.fov : 34;
+    camera.updateProjectionMatrix();
+  }, [camera, desktopHero, hero]);
+  useEffect(() => {
+    let cancelled = false;
+    // Compile even the offscreen cans before the first scroll-driven entrance.
+    void gl
+      .compileAsync(scene, camera)
+      .then(() => {
+        if (cancelled) return;
+        advance(performance.now() / 1000);
+        onReady();
+      })
+      .catch(() => {
+        if (!cancelled) onError();
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, [gl, scene, camera, advance, onReady, onError]);
   return (
-    <group scale={hero ? Math.min(1, (width / height) * 0.78) : 1}>
+    <group
+      scale={hero && !desktopHero ? Math.min(1, (width / height) * 0.78) : 1}
+    >
       {products.map((p, i) => (
         <Product
-          key={`${p.asset}-${i}`}
+          key={`${p.asset}-${i}-${desktopHero}`}
           item={p}
           index={i}
-          onReady={onReady}
           progress={progress}
           hero={hero}
+          enterFromSides={enterFromSides}
+          referenceMotion={desktopHero}
           selected={!activeAsset || p.asset === activeAsset}
         />
       ))}
@@ -212,12 +262,16 @@ export default function ShowcaseCanvas({
   active,
   progress,
   hero,
+  enterFromSides,
+  referenceMotion,
   activeAsset,
   onReady,
   onError,
 }: {
   progress?: RefObject<number>;
   hero?: boolean;
+  enterFromSides?: boolean;
+  referenceMotion?: boolean;
   activeAsset?: string;
   products: SceneProduct[];
   fruit?: FruitKind;
@@ -230,7 +284,7 @@ export default function ShowcaseCanvas({
       <Canvas
         resize={{ offsetSize: true }}
         frameloop={active ? "always" : "never"}
-        dpr={[1, 1.5]}
+        dpr={[1, 1.75]}
         camera={{ position: [0, 0, hero ? 10.8 : 8.6], fov: 34 }}
         gl={{ alpha: true, antialias: true, powerPreference: "low-power" }}
         onCreated={({ gl }) => {
@@ -240,14 +294,17 @@ export default function ShowcaseCanvas({
           });
         }}
       >
-        <Studio />
+        <ProductStudio />
         <Suspense fallback={null}>
           <Composition
             products={products}
             fruit={fruit}
             onReady={onReady}
+            onError={onError}
             progress={progress}
             hero={hero}
+            enterFromSides={enterFromSides}
+            referenceMotion={referenceMotion}
             activeAsset={activeAsset}
           />
         </Suspense>

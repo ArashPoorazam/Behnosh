@@ -104,7 +104,7 @@ export const heroProducts: SceneProduct[] = [
   scale: 1,
 }));
 const assetVersion = (asset: string) =>
-  asset.startsWith("can-") ? "v3" : "v2";
+  asset.startsWith("can-") ? "v4" : "v2";
 export const modelUrl = (asset: string) =>
   `/assets/showcase/${asset}-${assetVersion(asset)}.glb`;
 export const posterUrl = (asset: string) =>
