@@ -11,6 +11,7 @@ import { ProductUniverse } from "./product-universe";
 import { brands } from "@/lib/brand-content";
 import { useHomeBackground } from "./use-home-background";
 import { useFooterMotion } from "./use-footer-motion";
+import { useHomeScroll } from "./use-home-scroll";
 import { HomeHeader } from "./home-header";
 import { HomeReel } from "./home-reel";
 import { CAN_HERO_SCRUB } from "@/lib/can-hero-motion";
@@ -116,6 +117,7 @@ export default function BrandLanding() {
     );
     return () => media.revert();
   }, []);
+  useHomeScroll();
   return (
     <div ref={root} className="brand-site brand-homepage">
       <HomeHeader />
