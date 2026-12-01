@@ -1,8 +1,14 @@
-/* The flavor shelf: one restrained frame, color supplied by the drinks. */
 .all-products-page {
   --shelf-line: #183c3220;
   --shelf-surface: #fafbf7;
-  background: var(--shelf-surface);
+  --shelf-width: min(90%, 1320px);
+  background:
+    linear-gradient(#fff8ed 0, var(--shelf-surface) 510px) 0 0 / 100% 510px
+      no-repeat,
+    var(--shelf-surface);
+}
+.all-products-page > .home-header {
+  position: static;
 }
 .catalog-header-actions {
   display: flex;
@@ -28,23 +34,20 @@
 }
 .catalog-cart-badge {
   position: absolute;
-  top: -3px;
-  right: -3px;
+  top: 1px;
+  right: 1px;
   display: grid;
   place-items: center;
-  min-width: 22px;
-  height: 22px;
-  padding-inline: 5px;
+  min-width: 18px;
+  height: 18px;
+  padding-inline: 4px;
   border-radius: 99px;
   background: #b51f38;
   color: #fff;
-  font-size: 12px;
+  font-size: 10px;
   line-height: 1;
   font-weight: 700;
   pointer-events: none;
-}
-.all-products-page > main {
-  padding-top: var(--site-header-height);
 }
 .shelf-home {
   display: inline-flex;
@@ -54,69 +57,11 @@
   width: 64px;
   height: 64px;
 }
-.shelf-search-bar {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 30px;
-  max-width: 1320px;
-  margin: 0 auto;
-  padding: 22px 0;
-  border-block: 1px solid var(--shelf-line);
-}
-.shelf-search-field {
-  display: flex;
-  align-items: center;
-  gap: 16px;
-  min-height: 56px;
-  width: 65%;
-  padding: 4px 20px;
-  background: white;
-  border: 1px solid #183c3240;
-  border-radius: 12px;
-}
-.shelf-search-field:focus-within {
-  outline: 2px solid var(--ink);
-  outline-offset: 2px;
-}
-.shelf-search-field input {
-  min-width: 0;
-  flex: 1;
-  background: none;
-  border: 0;
-  color: var(--ink);
-  font-size: 16px;
-  width: 100%;
-  padding: 10px 0;
-  outline: none;
-}
-.shelf-search-field input::placeholder {
-  color: #647468;
-  opacity: 1;
-}
-.shelf-search-field input::-webkit-search-cancel-button {
-  display: none;
-}
-.shelf-search-field .icon-button {
-  border: 0;
-  flex: 0 0 36px;
-  height: 36px;
-}
-.shelf-search-bar > p {
-  margin: 0;
-  display: flex;
-  align-items: center;
-  gap: 14px;
-  font-size: 15px;
-}
-.shelf-search-bar > p > span {
-  font-size: 34px;
-}
 .shelf-layout {
   display: grid;
   grid-template-columns: 228px minmax(0, 1fr);
   gap: 42px;
-  max-width: 1320px;
+  width: var(--shelf-width);
   margin: auto;
   padding: 42px 0 64px;
   align-items: start;
@@ -126,9 +71,6 @@
   top: calc(var(--shelf-header-height) + 24px);
 }
 .shelf-filter-selects {
-  border-bottom: 1px solid var(--shelf-line);
-  padding: 0 0 24px;
-  margin: 0 0 24px;
   display: flex;
   flex-direction: column;
   gap: 10px;
@@ -184,22 +126,6 @@
   min-height: 44px;
   text-decoration: underline;
   text-underline-offset: 4px;
-}
-.shelf-sidebar-note {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  padding: 4px 8px;
-}
-.shelf-sidebar-note > span {
-  font-size: 39px;
-}
-.shelf-sidebar-note p {
-  font-size: 13px;
-  margin: 0;
-}
-.shelf-sidebar-note strong {
-  font-weight: 500;
 }
 .shelf-mobile-filter {
   display: none;
@@ -303,13 +229,6 @@
     transform: translateY(-5px) rotate(-4deg);
   }
 }
-.shelf-brand {
-  position: absolute;
-  top: 14px;
-  right: 16px;
-  font-size: 12px;
-  font-weight: 700;
-}
 .shelf-in-cart {
   position: absolute;
   top: 12px;
@@ -320,12 +239,6 @@
   background: #fff9;
   padding: 3px 8px;
   border-radius: 20px;
-  font-size: 12px;
-}
-.shelf-flavor {
-  position: absolute;
-  bottom: 12px;
-  left: 16px;
   font-size: 12px;
 }
 .shelf-card-body {
@@ -457,29 +370,6 @@
 .shelf-no-results .button {
   margin: 20px auto 0;
 }
-.shelf-signoff {
-  background: #e8efda;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 48px;
-  padding: 42px 5%;
-}
-.shelf-signoff > span {
-  font-size: 90px;
-  line-height: 1;
-}
-.shelf-signoff p {
-  font-size: 24px;
-  line-height: 1.8;
-  margin: 0;
-}
-.shelf-signoff a {
-  border-bottom: 1px solid currentColor;
-  padding: 10px 0;
-  font-size: 14px;
-  margin-inline-start: 8%;
-}
 .shelf-footer {
   max-width: 1440px;
   display: flex;
@@ -516,12 +406,6 @@
     opacity: 1;
   }
 }
-@media (max-width: 1450px) {
-  .shelf-layout,
-  .shelf-search-bar {
-    margin-inline: 5%;
-  }
-}
 @media (max-width: 1100px) {
   .shelf-layout {
     grid-template-columns: 204px minmax(0, 1fr);
@@ -532,21 +416,6 @@
   }
 }
 @media (max-width: 760px) {
-  .shelf-search-bar {
-    padding-block: 18px;
-  }
-  .shelf-search-field {
-    width: 100%;
-    padding-inline: 14px;
-    gap: 10px;
-    min-height: 54px;
-  }
-  .shelf-search-field input {
-    font-size: 16px;
-  }
-  .shelf-search-bar > p {
-    display: none;
-  }
   .shelf-layout {
     display: flex;
     flex-direction: column;
@@ -585,12 +454,6 @@
   .shelf-filters.is-expanded .shelf-filter-content {
     display: block;
     padding-top: 22px;
-  }
-  .shelf-sidebar-note {
-    display: none;
-  }
-  .shelf-filter-selects {
-    margin-bottom: 0;
   }
   .shelf-results {
     width: 100%;
@@ -643,26 +506,9 @@
   .shelf-add {
     flex: 1;
   }
-  .shelf-brand {
-    right: 12px;
-  }
   .shelf-in-cart {
     top: 38px;
     left: 8px;
-  }
-  .shelf-signoff {
-    gap: 20px;
-    flex-wrap: wrap;
-    padding: 30px 5%;
-  }
-  .shelf-signoff > span {
-    font-size: 60px;
-  }
-  .shelf-signoff p {
-    font-size: 20px;
-  }
-  .shelf-signoff a {
-    margin: 0;
   }
   .shelf-footer {
     flex-wrap: wrap;
@@ -702,23 +548,6 @@
   .cart-drawer[open],
   .cart-drawer[open]::backdrop {
     animation: none;
-  }
-}
-.shelf-search-bar > p > span > svg {
-  width: 34px;
-  height: 34px;
-  vertical-align: middle;
-}
-.shelf-signoff > span > svg {
-  width: 90px;
-  height: 90px;
-  stroke-width: 1.5;
-  vertical-align: middle;
-}
-@media (max-width: 760px) {
-  .shelf-signoff > span > svg {
-    width: 60px;
-    height: 60px;
   }
 }
 /* Keep the footer mark compact on narrow screens. */

@@ -31,7 +31,6 @@ export function CatalogCard({
       data-source-id={item.sourceId}
     >
       <div className="shelf-card-art">
-        <span className="shelf-brand">{item.brand}</span>
         {quantity > 0 && (
           <span className="shelf-in-cart">
             <ShoppingBag size={13} />
@@ -46,7 +45,6 @@ export function CatalogCard({
           height={600}
           loading="lazy"
         />
-        <span className="shelf-flavor">{item.flavor}</span>
       </div>
       <div className="shelf-card-body">
         <p className="shelf-specs">

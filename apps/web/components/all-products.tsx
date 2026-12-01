@@ -1,14 +1,7 @@
 "use client";
 import Link from "next/link";
 import { useMemo, useRef, useState } from "react";
-import {
-  Asterisk,
-  ChevronDown,
-  Search,
-  ShoppingBag,
-  UserRound,
-  X,
-} from "lucide-react";
+import { ChevronDown, Search, ShoppingBag, UserRound, X } from "lucide-react";
 import { useCommerce } from "@/lib/use-commerce";
 import { number } from "@/lib/money";
 import {
@@ -23,6 +16,7 @@ import { BrandMark } from "./brand-shell";
 import { CartDrawer } from "./cart-drawer";
 import { CatalogCard } from "./catalog-card";
 import { CatalogFiltersPanel } from "./catalog-filters";
+import { CatalogOpening } from "./catalog-opening";
 import { HomeHeader } from "./home-header";
 
 const PAGE_SIZE = 24;
@@ -88,6 +82,7 @@ export function AllProducts({
     <div className="all-products-page">
       <HomeHeader
         navigation={null}
+        trackScroll={false}
         action={
           <div className="catalog-header-actions">
             <Link
@@ -96,7 +91,7 @@ export function AllProducts({
               aria-label="حساب کاربری و سفارش‌های من"
               title="حساب کاربری و سفارش‌های من"
             >
-              <UserRound size={28} aria-hidden="true" />
+              <UserRound size={20} aria-hidden="true" />
             </Link>
             <button
               className="catalog-header-icon catalog-cart"
@@ -109,7 +104,7 @@ export function AllProducts({
               aria-haspopup="dialog"
               title="سبد خرید"
             >
-              <ShoppingBag size={30} aria-hidden="true" />
+              <ShoppingBag size={22} aria-hidden="true" />
               {cartCount > 0 && (
                 <b className="catalog-cart-badge" aria-hidden="true">
                   {number(cartCount)}
@@ -125,40 +120,11 @@ export function AllProducts({
         }
       />
       <main id="main">
-        <div className="shelf-search-bar">
-          <div className="shelf-search-field">
-            <Search size={23} />
-            <label htmlFor="catalog-search" className="sr-only">
-              جست‌وجوی محصولات
-            </label>
-            <input
-              ref={search}
-              id="catalog-search"
-              type="search"
-              placeholder="دنبال چه طعمی می‌گردی؟ نام، طعم یا برند…"
-              value={filters.query}
-              onChange={(e) => update({ query: e.target.value })}
-            />
-            {filters.query && (
-              <button
-                className="icon-button"
-                aria-label="پاک کردن جست‌وجو"
-                onClick={() => {
-                  update({ query: "" });
-                  search.current?.focus();
-                }}
-              >
-                <X size={18} />
-              </button>
-            )}
-          </div>
-          <p>
-            <span aria-hidden="true">
-              <Asterisk />
-            </span>{" "}
-            برای هر حال، یک انتخاب
-          </p>
-        </div>
+        <CatalogOpening
+          query={filters.query}
+          searchRef={search}
+          onQueryChange={(query) => update({ query })}
+        />
         <div className="shelf-layout">
           <CatalogFiltersPanel
             entries={entries}
@@ -285,17 +251,6 @@ export function AllProducts({
             )}
           </section>
         </div>
-        <section className="shelf-signoff">
-          <span aria-hidden="true">
-            <Asterisk />
-          </span>
-          <p>
-            طعم‌ها فرق می‌کنند
-            <br />
-            <strong>حالِ خوب، مشترک است</strong>
-          </p>
-          <Link href="/">گشتی در دنیای بهنوش</Link>
-        </section>
       </main>
       <footer className="shelf-footer">
         <Link href="/" className="shelf-home" aria-label="بهنوش، خانه">

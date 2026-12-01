@@ -1,5 +1,5 @@
 "use client";
-import { Asterisk, ChevronDown, SlidersHorizontal, X } from "lucide-react";
+import { ChevronDown, SlidersHorizontal, X } from "lucide-react";
 import {
   categoryLabels,
   type CatalogEntry,
@@ -112,16 +112,6 @@ export function CatalogFiltersPanel({
               پاک کردن فیلترها
             </button>
           )}
-        </div>
-        <div className="shelf-sidebar-note">
-          <span aria-hidden="true">
-            <Asterisk size={36} />
-          </span>
-          <p>
-            از یک جرعه شروع می‌شه
-            <br />
-            <strong>طعمِ لحظه‌ات رو پیدا کن</strong>
-          </p>
         </div>
       </div>
     </aside>

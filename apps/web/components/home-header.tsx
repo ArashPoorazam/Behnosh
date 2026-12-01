@@ -9,9 +9,11 @@ import { BrandMark } from "./brand-shell";
 export function HomeHeader({
   action,
   navigation,
+  trackScroll = true,
 }: {
   action?: ReactNode;
   navigation?: ReactNode;
+  trackScroll?: boolean;
 }) {
   const isHome = usePathname() === "/";
   const homePath = isHome ? "" : "/";
@@ -20,8 +22,10 @@ export function HomeHeader({
   const header = useRef<HTMLElement>(null);
   const menuButton = useRef<HTMLButtonElement>(null);
   const hasNavigation = navigation !== null;
+  const isHidden = trackScroll && !visible && !menu;
 
   useEffect(() => {
+    if (!trackScroll) return;
     let last = window.scrollY;
     let accumulated = 0;
     let frame = 0;
@@ -72,7 +76,7 @@ export function HomeHeader({
       window.removeEventListener("resize", scheduleColor);
       element?.style.removeProperty("--header-ink");
     };
-  }, [isHome]);
+  }, [isHome, trackScroll]);
 
   useEffect(() => {
     if (!menu) return;
@@ -89,7 +93,7 @@ export function HomeHeader({
   return (
     <header
       ref={header}
-      className={`brand-header home-header${visible || menu ? "" : " is-hidden"}`}
+      className={`brand-header home-header${isHidden ? " is-hidden" : ""}`}
       data-home={isHome}
     >
       <div className="home-header-wrapper">
