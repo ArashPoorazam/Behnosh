@@ -1,7 +1,14 @@
 "use client";
 import Link from "next/link";
 import { useMemo, useRef, useState } from "react";
-import { Asterisk, ChevronDown, Search, ShoppingBag, X } from "lucide-react";
+import {
+  Asterisk,
+  ChevronDown,
+  Search,
+  ShoppingBag,
+  UserRound,
+  X,
+} from "lucide-react";
 import { useCommerce } from "@/lib/use-commerce";
 import { number } from "@/lib/money";
 import {
@@ -16,6 +23,7 @@ import { BrandMark } from "./brand-shell";
 import { CartDrawer } from "./cart-drawer";
 import { CatalogCard } from "./catalog-card";
 import { CatalogFiltersPanel } from "./catalog-filters";
+import { HomeHeader } from "./home-header";
 
 const PAGE_SIZE = 24;
 
@@ -78,83 +86,45 @@ export function AllProducts({
   ] as const;
   return (
     <div className="all-products-page">
-      <header className="shelf-header">
-        <Link
-          href="/"
-          className="shelf-home"
-          dir="ltr"
-          aria-label="بهنوش، خانه"
-        >
-          <BrandMark />
-        </Link>
-        <nav aria-label="ناوبری اصلی">
-          <Link href="/">خانه بهنوش</Link>
-          <Link href="/products" aria-current="page">
-            همه محصولات
-          </Link>
-          <Link href="/orders">سفارش‌های من</Link>
-        </nav>
-        <button
-          className="showcase-cart"
-          onClick={(event) => {
-            cartOpener.current = event.currentTarget;
-            setCartOpen(true);
-          }}
-          aria-label="باز کردن سبد خرید"
-        >
-          <ShoppingBag size={19} />
-          <span>سبد خرید</span>
-          <b>{number(cartCount)}</b>
-        </button>
-      </header>
+      <HomeHeader
+        navigation={null}
+        action={
+          <div className="catalog-header-actions">
+            <Link
+              href="/orders"
+              className="catalog-header-icon"
+              aria-label="حساب کاربری و سفارش‌های من"
+              title="حساب کاربری و سفارش‌های من"
+            >
+              <UserRound size={28} aria-hidden="true" />
+            </Link>
+            <button
+              className="catalog-header-icon catalog-cart"
+              onClick={(event) => {
+                cartOpener.current = event.currentTarget;
+                setCartOpen(true);
+              }}
+              aria-label="باز کردن سبد خرید"
+              aria-describedby="catalog-cart-status"
+              aria-haspopup="dialog"
+              title="سبد خرید"
+            >
+              <ShoppingBag size={30} aria-hidden="true" />
+              {cartCount > 0 && (
+                <b className="catalog-cart-badge" aria-hidden="true">
+                  {number(cartCount)}
+                </b>
+              )}
+            </button>
+            <span id="catalog-cart-status" className="sr-only" role="status">
+              {cartCount > 0
+                ? `${number(cartCount)} کالا در سبد خرید`
+                : "سبد خرید خالی است"}
+            </span>
+          </div>
+        }
+      />
       <main id="main">
-        <section className="shelf-hero" aria-labelledby="catalog-title">
-          <div className="shelf-hero-copy">
-            <p className="shelf-eyebrow">
-              دنیای نوشیدنی‌های بهنوش <span /> همه محصولات
-            </p>
-            <h1 id="catalog-title">
-              نوشیدنی‌های بهنوش
-              <br />
-              <span>انتخاب شما</span>
-            </h1>
-            <p className="shelf-hero-description">
-              مالت، نوشیدنی‌های میوه‌ای و انرژی‌زا.
-              <br />
-              محصولات را بر اساس طعم، برند و بسته‌بندی بررسی کنید.
-            </p>
-            <div className="shelf-hero-meta">
-              <strong>{number(entries.length)}</strong> انتخاب <span />{" "}
-              <strong>
-                {number(new Set(entries.map((p) => p.brand)).size)}
-              </strong>{" "}
-              برند
-            </div>
-          </div>
-          <div className="shelf-hero-art" aria-hidden="true">
-            <img
-              className="shelf-hero-bottle"
-              src="/assets/catalog/152-v1.webp"
-              alt=""
-              width={480}
-              height={600}
-            />
-            <img
-              className="shelf-hero-can"
-              src="/assets/catalog/182-v1.webp"
-              alt=""
-              width={480}
-              height={600}
-            />
-            <img
-              className="shelf-hero-lemon"
-              src="/assets/catalog/136-v1.webp"
-              alt=""
-              width={480}
-              height={600}
-            />
-          </div>
-        </section>
         <div className="shelf-search-bar">
           <div className="shelf-search-field">
             <Search size={23} />
@@ -201,11 +171,11 @@ export function AllProducts({
           <section className="shelf-results" aria-labelledby="results-heading">
             <div className="shelf-results-toolbar">
               <div>
-                <h2 id="results-heading">
+                <h1 id="results-heading">
                   {filters.category
                     ? (categoryLabels[filters.category] ?? filters.category)
                     : "همه نوشیدنی‌ها"}
-                </h2>
+                </h1>
                 <p role="status" aria-live="polite">
                   {number(results.length)} محصول
                   {filters.query

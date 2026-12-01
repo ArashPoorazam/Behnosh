@@ -10,6 +10,7 @@ import { Bubbles } from "./brand-bubbles";
 import { ProductUniverse } from "./product-universe";
 import { brands } from "@/lib/brand-content";
 import { useHomeBackground } from "./use-home-background";
+import { useFooterMotion } from "./use-footer-motion";
 import { HomeHeader } from "./home-header";
 import { HomeReel } from "./home-reel";
 import { CAN_HERO_SCRUB } from "@/lib/can-hero-motion";
@@ -17,6 +18,7 @@ export default function BrandLanding() {
   const root = useRef<HTMLDivElement>(null),
     progress = useRef(0);
   useHomeBackground(root);
+  useFooterMotion(root);
   useEffect(() => {
     gsap.registerPlugin(ScrollTrigger);
     const media = gsap.matchMedia();

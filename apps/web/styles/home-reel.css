@@ -1,7 +1,14 @@
 /* The opening film has its own surface; the existing can journey follows it. */
+:root {
+  --site-header-height: 108px;
+}
 .home-header {
   padding: 0;
-  color: #fff;
+  background: transparent;
+  color: var(--header-ink, #71182a);
+}
+.home-header[data-home="true"] {
+  color: var(--header-ink, #fff);
 }
 .home-header-wrapper {
   display: flex;
@@ -9,15 +16,10 @@
   justify-content: space-between;
   gap: 32px;
   width: 100%;
+  min-height: var(--site-header-height);
   padding: 28px 5%;
-  transition:
-    background 0.25s,
-    color 0.25s;
-}
-.home-header[data-over-reel="false"] .home-header-wrapper {
-  background: #fff8edf5;
-  color: #71182a;
-  box-shadow: 0 1px 0 #71182a16;
+  background: transparent;
+  transition: color 0.25s;
 }
 .home-header .brand-home {
   gap: 12px;
@@ -323,6 +325,9 @@
   }
 }
 @media (max-width: 800px) {
+  :root {
+    --site-header-height: 80px;
+  }
   .home-header-wrapper {
     padding: 18px 5%;
     gap: 20px;

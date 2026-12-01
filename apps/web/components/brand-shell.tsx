@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { FooterSocials } from "./footer-socials";
+import { FooterFountain } from "./footer-fountain";
 export function BrandMark({ className = "" }: { className?: string }) {
   return (
     <span
@@ -44,21 +45,7 @@ export function BrandFooter() {
           <FooterSocials />
         </div>
         <figure className="footer-bottle">
-          <img
-            src="/assets/brand/delster-classic-fountain-v1.webp"
-            alt="دلستر شیشه کلاسیک با فوران نوشیدنی طلایی از دهانهٔ باز بطری"
-            width={800}
-            height={1200}
-            loading="lazy"
-          />
-          <figcaption className="footer-signature">
-            <strong>۶۰</strong>
-            <span>
-              سال همراهی
-              <br />
-              از ۱۳۴۵ تا امروز
-            </span>
-          </figcaption>
+          <FooterFountain />
         </figure>
       </div>
       <div className="brand-colophon">

@@ -31,27 +31,28 @@ export function FooterSocials() {
       <h3 id="footer-social-title">در شبکه‌های اجتماعی همراه ما باشید</h3>
       <div className="footer-social-grid">
         {socials.map(({ platform, title, account, href }) => (
-          <a
-            key={href}
-            className={`social-sticker social-sticker--${platform}`}
-            href={href}
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            <span className="social-sticker-icon" aria-hidden="true">
-              <img
-                src={`/assets/social/${platform}.svg`}
-                width={28}
-                height={28}
-                alt=""
-              />
-            </span>
-            <span className="social-sticker-copy">
-              <strong>{title}</strong>
-              <span dir="ltr">{account}</span>
-            </span>
-            <span className="sr-only"> (در پنجرهٔ جدید)</span>
-          </a>
+          <div className="footer-social-item" key={href}>
+            <a
+              className={`social-sticker social-sticker--${platform}`}
+              href={href}
+              target="_blank"
+              rel="noopener noreferrer"
+            >
+              <span className="social-sticker-icon" aria-hidden="true">
+                <img
+                  src={`/assets/social/${platform}.svg`}
+                  width={28}
+                  height={28}
+                  alt=""
+                />
+              </span>
+              <span className="social-sticker-copy">
+                <strong>{title}</strong>
+                <span dir="ltr">{account}</span>
+              </span>
+              <span className="sr-only"> (در پنجرهٔ جدید)</span>
+            </a>
+          </div>
         ))}
       </div>
     </nav>
