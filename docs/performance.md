@@ -17,6 +17,23 @@ Additional Draco/Meshopt bitstream and KTX2 compression have not been benchmarke
 
 HTML typography and product poster render before dynamic Three/R3F loading. Canvas renders on demand. A short entrance float ends; scrolling invalidates the scene. Hidden tabs suppress invalidation. No postprocessing, remote HDR, runtime CDN or per-frame React state updates. DPR is capped at 1.25 and reduced to 0.75 when a window of 16 contiguous active frame samples averages over 32 ms. This trades sharpness for responsiveness on slow renderers; it is not an FPS guarantee. Reduced-motion users receive the poster without loading the canvas. Failed assets/WebGL retain the poster and all shopping controls.
 
+## Homepage film (2026-11-29)
+
+The opening reel is an original, silent, 12-second 3D product animation made from the existing five `can-*-v3.glb` models. It uses the same product artwork and inferred geometry as the showcase. The reference agency site supplies layout inspiration only; its footage and branding are not included.
+
+The shipped H.264 MP4 is 1280×720 at 24 fps, with a fast-start header and a separate WebP poster. Background playback is muted, inline and looping; it pauses off-screen, in hidden tabs, and when the viewer pauses it. Clicking Watch reuses the same video in place, restarts it edge-to-edge without native controls or a close button, and hides the launch overlay. Escape returns to the muted preview without locking page scrolling or mounting a second decoder. Reduced-motion preferences suppress automatic playback.
+
+The text lead-in now precedes the side-entry can animation. The canvas preloads within one viewport of the scene, compiles its shaders, and renders a warm-up frame; its continuous render loop runs only while visible. Hero DPR is capped at 1.25. The poster fallback shares one pose calculation per frame. The background-color hook caches section geometry on resize and avoids writing unchanged colors during the reel/can transition. Ambient bubbles are clipped to the following product section and animate only while visible. The performance measurements below predate this opening film.
+
+Regenerate the assets with Blender and FFmpeg:
+
+```bash
+blender -b -t 12 --python scripts/render-brand-reel.py -- --step 3
+python scripts/encode-brand-reel.py
+```
+
+The renderer writes disposable frames under `.local/brand-reel/frames`; the encoder interpolates the 8 fps rendered frames to 24 fps with scene-cut detection, then writes the versioned video and poster to `apps/web/public/assets/reel`. No source models are altered. For shot previews, run the renderer with `--preview`. Change the versioned asset filenames when replacing deployed media, because `/assets` uses immutable caching.
+
 ## Measurement environment and interpretation
 
 `node scripts/performance.mjs` records browser PerformanceObserver paint/layout/event timing, requestAnimationFrame intervals during a four-second scripted scroll, and resource transfer sizes. Latest raw results are in `performance-measurements.json`. CPU: Intel i7-11800H, 16 logical CPUs. Chromium 155.0.8059.84, **SwiftShader software GPU**, Next production mode, localhost unthrottled, cold browser contexts at 1440×1000 and 390×844. Mobile is emulation, not a physical phone.

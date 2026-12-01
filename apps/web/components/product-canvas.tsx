@@ -1,8 +1,9 @@
 "use client";
+import { ProductStudio } from "./product-studio";
+import { useProductTextures } from "./use-product-textures";
 import { Canvas, useFrame, useLoader, useThree } from "@react-three/fiber";
 import { GLTFLoader } from "three/examples/jsm/loaders/GLTFLoader.js";
-import { RoomEnvironment } from "three/examples/jsm/environments/RoomEnvironment.js";
-import { Box3, Group, Vector3, PMREMGenerator } from "three";
+import { Box3, Group, Vector3 } from "three";
 import {
   Component,
   Suspense,
@@ -33,23 +34,6 @@ class CanvasBoundary extends Component<
   render() {
     return this.state.failed ? null : this.props.children;
   }
-}
-function Studio() {
-  const { gl, scene } = useThree();
-  useEffect(() => {
-    const generator = new PMREMGenerator(gl);
-    const room = new RoomEnvironment();
-    const target = generator.fromScene(room, 0.04);
-    scene.environment = target.texture;
-    scene.environmentIntensity = 0.8;
-    room.dispose();
-    generator.dispose();
-    return () => {
-      scene.environment = null;
-      target.dispose();
-    };
-  }, [gl, scene]);
-  return null;
 }
 // Demand rendering has long idle gaps; sample only contiguous active frames.
 function AdaptiveQuality() {
@@ -82,6 +66,7 @@ function Model({
   onReady: () => void;
 }) {
   const gltf = useLoader(GLTFLoader, `/assets/${asset}-v1.glb`);
+  useProductTextures(gltf.scene);
   const root = useRef<Group>(null);
   const invalidate = useThree((s) => s.invalidate);
   const normalized = useMemo(() => {
@@ -131,7 +116,7 @@ export default function ProductCanvas({
     <CanvasBoundary onError={onError}>
       <Canvas
         frameloop="demand"
-        dpr={[1, 1.25]}
+        dpr={[1, 1.75]}
         camera={{ position: [0, 0, 6.5], fov: 38 }}
         gl={{ alpha: true, antialias: true, powerPreference: "low-power" }}
         onCreated={({ gl }) => {
@@ -141,13 +126,8 @@ export default function ProductCanvas({
           });
         }}
       >
-        <Studio />
+        <ProductStudio />
         <AdaptiveQuality />
-        <ambientLight intensity={1.1} />
-        <hemisphereLight args={["#ffffff", "#6b8634", 2]} />
-        <directionalLight position={[4, 5, 5]} intensity={4} />
-        <directionalLight position={[-4, 2, 3]} intensity={2} />
-        <directionalLight position={[0, 4, -3]} intensity={3} />
         <Suspense fallback={null}>
           <Model asset={asset} pose={pose} onReady={onReady} />
         </Suspense>

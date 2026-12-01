@@ -1,19 +1,21 @@
 "use client";
 
 import { useEffect, useMemo } from "react";
-import { useLoader } from "@react-three/fiber";
+import { useLoader, useThree } from "@react-three/fiber";
 import { LatheGeometry, SRGBColorSpace, TextureLoader, Vector2 } from "three";
 import models from "@/lib/brand-models.json";
 
 export function BrandProductModel({ id }: { id: string }) {
   const model = models[id as keyof typeof models];
   const source = useLoader(TextureLoader, `/assets/catalog/${id}-v1.webp`);
+  const gl = useThree((state) => state.gl);
   const texture = useMemo(() => {
     const result = source.clone();
     result.colorSpace = SRGBColorSpace;
+    result.anisotropy = Math.min(8, gl.capabilities.getMaxAnisotropy());
     result.needsUpdate = true;
     return result;
-  }, [source]);
+  }, [source, gl]);
   const [front, back] = useMemo(() => {
     const points = model.profile
       .map(

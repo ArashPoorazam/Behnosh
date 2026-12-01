@@ -1,4 +1,5 @@
 "use client";
+import { ProductStudio } from "./product-studio";
 
 import { Canvas, useFrame, useThree } from "@react-three/fiber";
 import {
@@ -9,8 +10,7 @@ import {
   type ReactNode,
   type RefObject,
 } from "react";
-import { Group, MathUtils, PMREMGenerator } from "three";
-import { RoomEnvironment } from "three/examples/jsm/environments/RoomEnvironment.js";
+import { Group, MathUtils } from "three";
 import { BrandProductModel } from "./brand-product-model";
 import type { BrandProduct } from "@/lib/brand-experiences";
 import { advanceProductSpin, createProductSpin } from "@/lib/product-spin";
@@ -36,29 +36,7 @@ class Boundary extends Component<
     return this.state.failed ? null : this.props.children;
   }
 }
-function Studio() {
-  const { gl, scene } = useThree();
-  useEffect(() => {
-    const generator = new PMREMGenerator(gl);
-    const room = new RoomEnvironment();
-    const target = generator.fromScene(room, 0.04);
-    scene.environment = target.texture;
-    scene.environmentIntensity = 0.65;
-    room.dispose();
-    generator.dispose();
-    return () => {
-      scene.environment = null;
-      target.dispose();
-    };
-  }, [gl, scene]);
-  return (
-    <>
-      <ambientLight intensity={1.35} />
-      <directionalLight position={[-3, 4, 5]} intensity={2} />
-      <directionalLight position={[4, 1, -2]} intensity={2.8} />
-    </>
-  );
-}
+
 function Scene({ onReady, ...props }: SceneProps & { onReady: () => void }) {
   const root = useRef<Group>(null);
   const { invalidate, viewport } = useThree();
@@ -191,7 +169,7 @@ export default function BrandProductCanvas({
           });
         }}
       >
-        <Studio />
+        <ProductStudio />
         <Suspense fallback={null}>
           <Scene {...props} onReady={onReady} />
         </Suspense>

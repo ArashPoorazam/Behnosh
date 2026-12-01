@@ -46,6 +46,6 @@ output/**/delster-*-front.png
 /output/showcase/*.sha256
 /output/showcase/manifest.json
 
-# Superseded can assets; the current showcase uses v3.
+# Superseded can assets; the current showcase uses v4 (v3 retained for the reel).
 /apps/web/public/assets/showcase/can-*-v2.glb
 /apps/web/public/assets/showcase/can-*-v2.webp

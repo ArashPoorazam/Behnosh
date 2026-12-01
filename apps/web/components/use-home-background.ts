@@ -22,18 +22,28 @@ export function useHomeBackground(root: RefObject<HTMLDivElement | null>) {
     }));
     const motion = matchMedia("(prefers-reduced-motion: reduce)");
     let frame = 0;
+    let lastColor = "";
+    let maxScroll = 0;
+    let bounds: { start: number; end: number }[] = [];
+    const measure = () => {
+      maxScroll = document.documentElement.scrollHeight - innerHeight;
+      bounds = sections.map(({ element }) => {
+        const top = element.getBoundingClientRect().top + scrollY;
+        return {
+          start: Math.max(0, top - innerHeight * 0.9),
+          end: Math.min(maxScroll, top - innerHeight * 0.2),
+        };
+      });
+      schedule();
+    };
 
     const update = () => {
       frame = 0;
       let color = sections[0].color;
       if (!motion.matches) {
-        const maxScroll = document.documentElement.scrollHeight - innerHeight;
         for (let i = 1; i < sections.length; i++) {
           const section = sections[i];
-          const top = section.element.getBoundingClientRect().top + scrollY;
-          const start = Math.max(0, top - innerHeight * 0.9);
-          // Clamp the transition to the available scroll range on short layouts.
-          const end = Math.min(maxScroll, top - innerHeight * 0.2);
+          const { start, end } = bounds[i];
           if (scrollY <= start) break;
           const progress = Math.min(
             1,
@@ -43,22 +53,25 @@ export function useHomeBackground(root: RefObject<HTMLDivElement | null>) {
           color = gsap.utils.interpolate(color, section.color, eased);
         }
       }
-      canvas.style.setProperty("--home-background", color);
+      if (color !== lastColor) {
+        canvas.style.setProperty("--home-background", color);
+        lastColor = color;
+      }
     };
     const schedule = () => {
       if (!frame) frame = requestAnimationFrame(update);
     };
-    const observer = new ResizeObserver(schedule);
+    const observer = new ResizeObserver(measure);
     observer.observe(canvas);
     window.addEventListener("scroll", schedule, { passive: true });
-    window.addEventListener("resize", schedule);
+    window.addEventListener("resize", measure);
     motion.addEventListener("change", schedule);
-    update();
+    measure();
     return () => {
       cancelAnimationFrame(frame);
       observer.disconnect();
       window.removeEventListener("scroll", schedule);
-      window.removeEventListener("resize", schedule);
+      window.removeEventListener("resize", measure);
       motion.removeEventListener("change", schedule);
       canvas.style.removeProperty("--home-background");
     };

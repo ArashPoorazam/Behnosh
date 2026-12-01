@@ -1,0 +1,61 @@
+BEHNOUSH / DELSTER — PRODUCT REEL GENERATION KIT
+
+WEBSITE AND SETTINGS (checked 30 November 2026)
+Google Flow: https://flow.google.com/
+Video > Ingredients / References. Upload the product image for the shot.
+Preferred: Omni Flash 1.2, 720p, landscape 16:9, 8 seconds, one output.
+Alternative for more iterations: Veo 3.1 Lite, 720p, 8 seconds, one output.
+Select the settings in the interface; merely writing 4K in a prompt does not change export resolution.
+Google currently lists 50 free daily credits. Omni Flash 1.2 costs 3 credits/second at 720p (24 per 8-second clip); Veo 3.1 Lite costs 10 per generation for non-Ultra accounts. Confirm the displayed cost before generating. Daily credits do not accumulate.
+Reference mode is preferable to using a 600x600 packshot as the literal opening frame, which can make the clip begin with its white background.
+
+MASTER PROMPT — paste this, followed by ONE shot description below
+
+Create an 8-second cinematic product-commercial shot for BEHNOUSH / DELSTER, a non-alcoholic malt beverage brand. Use the attached product image as the exact visual reference for the can: preserve its silhouette, proportions, aluminum lid, label layout, DELSTER wordmark, Persian lettering, flavor illustration, and original colors. Treat the image as a product reference, not a background or a frame to zoom into.
+
+Art direction: a premium creative-agency showreel with bold art direction, tactile product photography, saturated studio environments, dramatic but believable lighting, and confident camera movement. The can must feel like a real cold aluminum object, with crisp printing, fine condensation droplets, softbox highlights and natural reflections. Show the entire can clearly for at least two seconds. Keep the label facing the camera; use only a restrained 10–20 degree camera arc. Do not invent the unseen back of the packaging.
+
+Make this a single continuous, carefully choreographed shot, with a strong opening image, a controlled movement, and a clean final composition suitable for a match cut. Build visual energy through framing, lighting and motion; do not use random spins or frantic camera shake. The product is always the hero.
+
+Compose landscape 16:9, edge to edge, with a background that extends to all four edges. Keep important product details within the central 60% of the frame so the website can crop the sides on mobile. Leave the upper 15% visually quiet for the site's navigation. No letterboxing, black sidebars, website UI, playback controls, captions, slogans, added text, or floating logos. No narration or music; the shot must work silently. Avoid warped cans, changing labels, misspelled lettering, duplicated products, plastic-looking metal, artificial glitter and excessive motion blur.
+
+SHOT TO GENERATE:
+[Paste exactly one of the following five shots here.]
+
+SHOT 1 — LEMON / OPENING HOOK
+Attach can-lemon.png.
+Start close on cold condensation and the aluminum shoulder of the yellow lemon can. A narrow highlight travels across the metal as the camera pulls back to reveal the whole can against a rich lemon-yellow studio background. One fresh lemon wedge moves slowly through the lower foreground, never covering the label. Finish with a crisp, nearly front-facing hero pose and space around the can. The full product is clearly visible in the final three seconds.
+
+SHOT 2 — PEACH / COLOR AND TEXTURE
+Attach can-peach.png.
+A pink peach can stands on a glossy peach-colored surface against a saturated coral backdrop. The camera makes a restrained sideways arc while a soft light sweeps over condensation and the printed label. One peach half sits beside the base, with realistic fresh flesh. Start and finish at roughly the same product scale as the end of the lemon shot, allowing a clean match cut. Keep the label readable throughout.
+
+SHOT 3 — BLACK / CONTRAST
+Attach can-black.png.
+A black DELSTER can emerges through a moving silver rim light against a charcoal studio background. A slow camera push reveals the condensation, curved aluminum and crisp white-and-gold label. Add a subtle warm amber reflection near the base, retaining clear separation between the black can and background. This is a restrained premium hero shot, with no fruit, no smoke cloud and no fast spinning. End on a strong centered composition.
+
+SHOT 4 — TROPICAL / LIQUID ENERGY
+Attach can-tropical.png.
+The green tropical can is upright against a vivid teal-green background. A single translucent arc of golden beverage passes behind the can in controlled slow motion. A few realistic droplets catch the light at the edges. The camera makes a small lateral move, with the front label sharp and unobstructed. Keep the liquid physically plausible and contained; the can never bends, melts, opens by itself or changes design.
+
+SHOT 5 — PINEAPPLE / FINISH
+Attach can-pineapple.png.
+The pineapple can is presented on a reflective warm-gold surface, with a fresh pineapple wedge low beside it. Begin with a close view of the fruit and lower can, then make a smooth upward camera reveal into a complete front-facing product portrait. Finish with the can at the same position and scale as the final composition of shot 1, using related warm lighting so the montage can loop with a match cut. Hold the clear product portrait for the final two seconds.
+
+ASSEMBLY BRIEF
+Generate the shots separately. Use the best 2–4 seconds of each for a 15–20-second website reel. Open with an immediate product detail, then alternate full-product views and tactile details. Use crisp cuts and match cuts; avoid slideshow crossfades and excessive transition effects. Match color, exposure and product scale between shots. Finish on the warm pineapple shot, then cut back to lemon for the loop. Do not force a long multishot reel into one short generation.
+
+ATTACHMENTS
+The five can-*.png files are the existing 600x600 product source images. Upload only the relevant can for each shot. Higher-resolution official packshots would help preserve fine label details if available.
+behnoush-official.png is optional identity reference only. Do not ask the model to place a separate brand logo over the film. The site's header already provides the branding.
+Do not attach browser screenshots: their navigation, player controls and bars can be copied into the output. Do not use the reference agency's unrelated campaign footage as product reference.
+Product reference images guide the model, but do not guarantee exact lettering. Reject takes where the packaging changes. For exact labels, keep the real product still/render and animate the camera/background in a conventional compositor.
+
+FREE PLAN LIMITS
+The suggested free generation settings are 720p. Higher-resolution upscaling and other premium capabilities may require a subscription. In Flow, check Profile > Visible watermarking before generation; its availability varies by region. Invisible SynthID remains. This kit does not guarantee availability or output quality on a particular account.
+
+SOURCES
+https://support.google.com/flow/answer/16526234?hl=en
+https://support.google.com/flow/answer/16352836
+https://support.google.com/flow/answer/16353334
+https://support.google.com/flow/answer/16353333?hl=en

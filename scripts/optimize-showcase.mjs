@@ -14,13 +14,17 @@ const requested = process.env.BEVERAGE_PRODUCT_IDS?.split(",");
 for (const { id } of products.filter(
   (p) => !requested || requested.includes(p.id),
 )) {
-  const version = id.startsWith("can-") ? "v3" : "v2";
+  const version = id.startsWith("can-") ? "v4" : "v2";
   const doc = await io.read(`output/showcase/${id}.glb`);
   await doc.transform(
     weld(),
     dedup(),
     prune(),
-    textureCompress({ encoder: sharp, targetFormat: "webp", quality: 90 }),
+    textureCompress({
+      encoder: sharp,
+      targetFormat: "webp",
+      quality: id.startsWith("can-") ? 95 : 90,
+    }),
   );
   await io.write(`${out}/${id}-${version}.glb`, doc);
   await sharp(`output/showcase/${id}.png`)

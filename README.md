@@ -29,8 +29,9 @@ For a production-mode local preview: `npm run build`, then `npm run start -w app
 
 ## What works
 
+- Full-viewport Behnosh film with overlay navigation, edge-to-edge inline playback without visible player controls. A Persian text transition leads into cans entering from opposite sides; ambient bubbles begin only in the following product section.
 - Redesigned product journey: two-to-five-can scroll orbit, connected Persian script reveals, a traveling can with blended color chapters, circular Dadli flavor wipes, and a three-up product catalog.
-- Ten repeatably generated showcase models; stripe-free lacquered cans, original-photo Dadli sleeves, and independent single/six-pack SKUs for all eleven products.
+- Ten repeatably generated showcase models; refined front-and-back can wraps, original-photo Dadli sleeves, and independent single/six-pack SKUs for all eleven products.
 - Session-owned carts, live authoritative prices, atomic reservations, idempotent checkout.
 - Deterministic success/failure/cancellation; retry after failure; 15-minute reservation expiry.
 - Session-scoped order history; admin paid → processing → shipped transitions.
@@ -95,7 +96,7 @@ blender -b -t 4 --python scripts/render-posters.py
 npm run assets
 ```
 
-Derivatives are written separately under `apps/web/public/assets`. The tropical HQ print is AI-reconstructed and is **not original production artwork**; small lettering and imagery differ. Back surfaces and dimensions are inferred. A supplied high-resolution label is required for brand-accurate close-ups. WebP textures and simplification are used; Draco/Meshopt bitstream compression and KTX2 are deferred until device/decode benchmarks justify them. Version filenames must change whenever deployed asset bytes change.
+Derivatives are written separately under `apps/web/public/assets`. The five v4 can wraps and legacy tropical HQ print are AI-reconstructed and are **not original production artwork**; small lettering, nutrition panels, barcodes and imagery are unverified visual reconstructions. The v4 wraps use the supplied lemon front/back photos and existing flavor photos; their source atlases and prompts are saved under `output/showcase/labels-v4`. Back surfaces and dimensions are inferred. A supplied high-resolution label is required for brand-accurate close-ups. WebP textures and simplification are used; Draco/Meshopt bitstream compression and KTX2 are deferred until device/decode benchmarks justify them. Version filenames must change whenever deployed asset bytes change.
 
 This is a maintainable showcase MVP, not production certification. No field Core Web Vitals or real-phone frame-rate guarantee is claimed.
 
