@@ -71,7 +71,15 @@ export function ProductUniverse() {
               key={p.id}
               className={`product-bubble bubble-${i}`}
               aria-label={`کشف ${p.name}`}
-              href={`/products?${new URLSearchParams({ brand: p.brand, category: p.category, packaging: p.packaging, q: p.q })}`}
+              href={{
+                pathname: "/products",
+                query: {
+                  category: p.category,
+                  ...(p.brand ? { brand: p.brand } : {}),
+                  ...(p.packaging ? { packaging: p.packaging } : {}),
+                  featured: p.id,
+                },
+              }}
               style={
                 {
                   "--bubble-left": `${[14, 65, 36, 74, 8, 48, 22, 68, 40][i]}%`,

@@ -24,9 +24,11 @@ const PAGE_SIZE = 24;
 export function AllProducts({
   entries,
   initialFilters = emptyFilters,
+  featuredProductId,
 }: {
   entries: CatalogEntry[];
   initialFilters?: CatalogFilters;
+  featuredProductId?: string;
 }) {
   const commerce = useCommerce();
   const [cartOpen, setCartOpen] = useState(false);
@@ -40,10 +42,27 @@ export function AllProducts({
     () => joinCatalog(entries, commerce.products),
     [entries, commerce.products],
   );
-  const results = useMemo(
-    () => filterCatalog(items, filters),
-    [items, filters],
-  );
+  const results = useMemo(() => {
+    const matches = filterCatalog(items, filters);
+    if (
+      featuredProductId &&
+      filters.sort === "catalog" &&
+      filters.category === initialFilters.category &&
+      filters.brand === initialFilters.brand
+    ) {
+      const index = matches.findIndex(
+        (item) => item.sourceId === featuredProductId,
+      );
+      if (index > 0) matches.unshift(...matches.splice(index, 1));
+    }
+    return matches;
+  }, [
+    items,
+    filters,
+    featuredProductId,
+    initialFilters.category,
+    initialFilters.brand,
+  ]);
   const cartCount = commerce.cart.items.reduce(
     (total, item) => total + item.quantity,
     0,

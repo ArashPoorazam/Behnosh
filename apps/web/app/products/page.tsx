@@ -33,11 +33,13 @@ export default async function ProductsPage({
     available: false,
     sort: "catalog",
   };
+  const featuredProductId = value("featured");
   return (
     <AllProducts
-      key={JSON.stringify(initialFilters)}
+      key={JSON.stringify([initialFilters, featuredProductId])}
       entries={entries}
       initialFilters={initialFilters}
+      featuredProductId={featuredProductId}
     />
   );
 }

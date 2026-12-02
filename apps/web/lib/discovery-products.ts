@@ -1,11 +1,18 @@
-export const discoveryProducts = [
+type DiscoveryProduct = {
+  id: string;
+  name: string;
+  category: string;
+  brand?: string;
+  packaging?: string;
+};
+
+export const discoveryProducts: DiscoveryProduct[] = [
   {
     id: "185",
     name: "دلستر قوطی لیمو",
     brand: "دلستر",
     category: "نوشیدنی مالت بدون الکل",
     packaging: "قوطی",
-    q: "لیمو",
   },
   {
     id: "152",
@@ -13,47 +20,36 @@ export const discoveryProducts = [
     brand: "دلستر",
     category: "نوشیدنی مالت بدون الکل",
     packaging: "شیشه",
-    q: "کلاسیک",
   },
   {
     id: "194",
     name: "دادلی شیشه بلوتروپیکال",
     brand: "دادلی",
     category: "نوشیدنی و نوشابه گازدار میوه‌ای",
-    packaging: "شیشه",
-    q: "بلوتروپیکال",
   },
   {
     id: "127",
     name: "آلوئه ورا شیشه",
     brand: "آلوئه ورا",
     category: "نوشیدنی میوه‌ای بدون گاز",
-    packaging: "شیشه",
-    q: "آلوئه ورا",
   },
   {
     id: "145",
     name: "نوشابه انرژی زا استارت قوطی",
     brand: "استارت",
     category: "نوشابه انرژی‌زا",
-    packaging: "قوطی",
-    q: "انرژی زا",
   },
   {
     id: "122",
     name: "مالشعیر بهنوش لیمو شیشه",
     brand: "مالشعیر بهنوش",
     category: "نوشیدنی مالت بدون الکل",
-    packaging: "شیشه",
-    q: "لیمو",
   },
   {
     id: "143",
     name: "ویتامین سی شیشه",
-    brand: "ویتامین سی",
+    // Vitamin C has one product, so browse its full category.
     category: "نوشابه انرژی‌زا",
-    packaging: "شیشه",
-    q: "انرژی زا",
   },
   {
     id: "154",
@@ -61,14 +57,11 @@ export const discoveryProducts = [
     brand: "دلستر",
     category: "نوشیدنی مالت بدون الکل",
     packaging: "پت",
-    q: "آناناس",
   },
   {
     id: "141",
     name: "نوشابه انرژی زا سینرژی قوطی",
     brand: "سینرژی",
     category: "نوشابه انرژی‌زا",
-    packaging: "قوطی",
-    q: "انرژی زا",
   },
 ];
