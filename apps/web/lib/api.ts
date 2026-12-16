@@ -12,9 +12,9 @@ let sessionPromise: Promise<Session> | undefined;
 export function setSession(session: Session) {
   sessionPromise = Promise.resolve(session);
 }
-export function getSession(): Promise<Session> {
-  if (!sessionPromise)
-    sessionPromise = fetch("/api/v1/session", {
+export function getSession(refresh = false): Promise<Session> {
+  if (!sessionPromise || refresh) {
+    const request = fetch("/api/v1/session", {
       cache: "no-store",
       credentials: "same-origin",
     })
@@ -24,9 +24,11 @@ export function getSession(): Promise<Session> {
         return (await r.json()) as Session;
       })
       .catch((e) => {
-        sessionPromise = undefined;
+        if (sessionPromise === request) sessionPromise = undefined;
         throw e;
       });
+    sessionPromise = request;
+  }
   return sessionPromise;
 }
 export const api = createClient<paths>({

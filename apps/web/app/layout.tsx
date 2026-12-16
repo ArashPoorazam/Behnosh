@@ -4,6 +4,7 @@ import "@fontsource/vazirmatn/500.css";
 import "@fontsource/vazirmatn/700.css";
 import "@fontsource/vazirmatn/900.css";
 import "./globals.css";
+import { SupportLauncher } from "@/components/support/support-launcher";
 export const metadata: Metadata = {
   title: "بهنوش | ۶۰ سال، یک دنیا طعم",
   description:
@@ -19,6 +20,7 @@ export default function RootLayout({
           رفتن به محتوا
         </a>
         {children}
+        <SupportLauncher />
       </body>
     </html>
   );

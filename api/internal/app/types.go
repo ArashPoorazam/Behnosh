@@ -3,9 +3,10 @@ package app
 import "time"
 
 type Session struct {
-	ID    string `json:"-"`
-	CSRF  string `json:"csrf"`
-	Admin bool   `json:"admin"`
+	ID    string        `json:"-"`
+	CSRF  string        `json:"csrf"`
+	Admin bool          `json:"admin"`
+	Staff *StaffProfile `json:"staff,omitempty"`
 }
 type Product struct {
 	ID          string    `json:"id"`

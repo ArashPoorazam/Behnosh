@@ -269,3 +269,251 @@ td small {
     font-size: 13px;
   }
 }
+
+.admin-heading {
+  gap: 16px;
+  padding-block-end: 20px;
+  border-block-end: 1px solid var(--line);
+}
+
+.admin-heading p,
+.admin-toolbar h2 {
+  margin: 0;
+}
+
+.admin-workspace {
+  display: grid;
+  grid-template-columns: minmax(195px, 235px) minmax(0, 1fr);
+  align-items: start;
+  gap: 24px;
+}
+
+.admin-workspace > .admin-tabs {
+  position: sticky;
+  inset-block-start: 20px;
+  display: grid;
+  padding: 10px;
+  border: 1px solid var(--line);
+  border-radius: 20px;
+  background: #f0f3e7;
+}
+
+.admin-workspace > .admin-tabs button {
+  justify-content: flex-start;
+  width: 100%;
+  border-color: transparent;
+  border-radius: 12px;
+  text-align: start;
+}
+
+.admin-workspace > .admin-tabs button:not([aria-current]):hover {
+  background: #e6edda;
+}
+
+.admin-login-link {
+  display: block;
+  width: fit-content;
+  padding: 6px 12px;
+  font-size: 0.875rem;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.admin-workspace .admin-stats {
+  margin: 0;
+}
+
+.staff-permissions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 14px;
+  min-width: 0;
+  padding: 12px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+}
+
+.staff-permissions legend {
+  padding-inline: 5px;
+  font-size: 0.875rem;
+}
+
+.staff-permissions label {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 0.875rem;
+}
+
+.support-inbox {
+  display: grid;
+  grid-template-columns: minmax(215px, 285px) minmax(0, 1fr);
+  min-height: 580px;
+  border: 1px solid var(--line);
+  border-radius: 20px;
+  overflow: clip;
+  background: #fffffa;
+}
+
+.support-inbox-list {
+  min-width: 0;
+  padding: 16px;
+  border-inline-end: 1px solid var(--line);
+}
+
+.support-inbox-list h2,
+.support-inbox-thread h3 {
+  margin: 0;
+  font-size: 1rem;
+}
+
+.support-search {
+  display: flex;
+  gap: 7px;
+  margin-block: 14px 10px;
+}
+
+.support-search input {
+  flex: 1;
+  width: 100%;
+  min-width: 0;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  padding: 7px 10px;
+  background: var(--cream);
+  color: var(--ink);
+  font-size: 0.875rem;
+}
+
+.support-filters {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-block-end: 10px;
+}
+
+.support-filters button[aria-pressed="true"] {
+  border-color: var(--ink);
+  background: #ebf5c2;
+}
+
+.support-threads {
+  display: grid;
+  gap: 6px;
+  max-height: 470px;
+  margin: 0;
+  padding: 4px;
+  overflow: auto;
+  list-style: none;
+}
+
+.support-threads button {
+  display: grid;
+  gap: 4px;
+  width: 100%;
+  padding: 10px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: transparent;
+  text-align: start;
+}
+
+.support-threads button:hover,
+.support-threads button[aria-current="true"] {
+  background: #edf2e2;
+  border-color: #9faf9c;
+}
+
+.support-threads button > span:first-child {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 5px;
+  font-size: 0.8125rem;
+}
+
+.support-threads time {
+  color: #405d50;
+  font-size: 0.6875rem;
+}
+
+.support-preview {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: 0.8125rem;
+}
+
+.support-unread {
+  padding: 1px 7px;
+  border-radius: 20px;
+  background: var(--green);
+  font-size: 0.6875rem;
+}
+
+.support-inbox-thread {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  min-height: 0;
+  height: 600px;
+}
+
+.support-inbox-thread > header {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 14px;
+  border-block-end: 1px solid var(--line);
+}
+
+.support-empty {
+  display: grid;
+  justify-items: center;
+  gap: 10px;
+  margin: auto;
+  padding: 16px;
+  text-align: center;
+}
+
+.support-empty p {
+  margin: 0;
+}
+
+@media (max-width: 900px) {
+  .admin-workspace {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 16px;
+  }
+
+  .admin-workspace > .admin-tabs {
+    position: static;
+    display: flex;
+    flex-wrap: wrap;
+    max-width: 100%;
+  }
+
+  .admin-workspace > .admin-tabs button {
+    width: auto;
+  }
+}
+
+@media (max-width: 650px) {
+  .support-inbox {
+    grid-template-columns: minmax(0, 1fr);
+    min-height: 0;
+  }
+
+  .support-inbox-list {
+    border: 0;
+  }
+
+  .support-inbox[data-thread-open="true"] .support-inbox-list,
+  .support-inbox[data-thread-open="false"] .support-inbox-thread {
+    display: none;
+  }
+
+  .support-inbox-thread {
+    height: min(600px, 77dvh);
+  }
+}

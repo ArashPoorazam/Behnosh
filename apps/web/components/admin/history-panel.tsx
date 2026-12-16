@@ -52,7 +52,7 @@ export function HistoryPanel({
             <table>
               <thead>
                 <tr>
-                  <th>مدیر</th>
+                  <th>انجام‌دهنده</th>
                   <th>عملیات</th>
                   <th>جزئیات</th>
                   <th>زمان</th>

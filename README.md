@@ -14,6 +14,8 @@ cp .env.example .env
 
 Open **http://127.0.0.1:3000** or **http://localhost:3000**. For local HTTP development, both loopback names are accepted on the configured port; deployed sites still require the exact `APP_ORIGIN`. CSRF tokens remain required. Browser cookies and carts are separate for each hostname. Admin: **http://127.0.0.1:3000/admin**. Local demonstration login: `admin` / `Behnosh-demo-2026!`. These are development credentials, not hidden secrets. Configure your own before exposing the service. Seed only creates a missing admin and does not reset an existing password.
 
+In **Admin → حساب‌های کارکنان**, create staff accounts and grant access to inventory, orders, catalog, or customer support. Staff sign in at **http://127.0.0.1:3000/staff**. Customers open **پشتیبانی** from the storefront, and authorized staff reply from **پشتیبانی مشتریان**. Chat history belongs to the customer's existing browser session.
+
 The script initializes a dedicated `.local/postgres` cluster on port **55432**, builds and starts Go on **8080**, and starts Next on **3000**. Ctrl-C stops the app processes; the local database intentionally persists. Stop it with `pg_ctl -D "$PWD/.local/postgres" stop`. Original assets in `output/` and all original Blender/build files are preserved.
 
 If PostgreSQL is already managed elsewhere, set `DATABASE_URL` in `.env` and run the API/frontend separately instead of `scripts/dev.sh`:

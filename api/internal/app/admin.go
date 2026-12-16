@@ -8,7 +8,7 @@ import (
 )
 
 func auditTx(r *http.Request, tx pgx.Tx, s *Session, action, id, detail string) error {
-	_, err := tx.Exec(r.Context(), `INSERT INTO audit_records(admin_id,action,entity_id,detail) SELECT admin_id,$1,$2,$3 FROM sessions WHERE id=$4`, action, id, detail, s.ID)
+	_, err := tx.Exec(r.Context(), `INSERT INTO audit_records(admin_id,action,entity_id,detail) VALUES($1,$2,$3,$4)`, s.Staff.ID, action, id, detail)
 	return err
 }
 func (a *App) updateOrder(w http.ResponseWriter, r *http.Request, s *Session) error {

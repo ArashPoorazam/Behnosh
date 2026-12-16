@@ -51,7 +51,7 @@ func (a *App) adjustInventory(w http.ResponseWriter, r *http.Request, s *Session
 		if _, err := tx.Exec(r.Context(), "UPDATE inventory_balances SET on_hand=on_hand+$1 WHERE warehouse_id=$2 AND variant_id=$3", body.Delta, body.WarehouseID, body.VariantID); err != nil {
 			return err
 		}
-		if _, err := tx.Exec(r.Context(), `INSERT INTO inventory_movements(warehouse_id,variant_id,delta,reason,admin_id) SELECT $1,$2,$3,$4,admin_id FROM sessions WHERE id=$5`, body.WarehouseID, body.VariantID, body.Delta, body.Reason, s.ID); err != nil {
+		if _, err := tx.Exec(r.Context(), `INSERT INTO inventory_movements(warehouse_id,variant_id,delta,reason,admin_id) VALUES($1,$2,$3,$4,$5)`, body.WarehouseID, body.VariantID, body.Delta, body.Reason, s.Staff.ID); err != nil {
 			return err
 		}
 		return auditTx(r, tx, s, "inventory.adjust", body.WarehouseID+":"+body.VariantID, body.Reason)
