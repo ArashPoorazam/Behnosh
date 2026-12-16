@@ -119,7 +119,29 @@ export function SupportInbox({ refreshKey }: { refreshKey: number }) {
           </p>
         )}
         {conversations?.length === 0 && (
-          <p className="muted">گفتگویی پیدا نشد.</p>
+          <div className="support-no-results" role="status">
+            <p>
+              {query
+                ? "گفتگویی پیدا نشد"
+                : unread
+                  ? "پیام خوانده‌نشده‌ای ندارید"
+                  : "هنوز پیامی دریافت نکرده‌اید"}
+            </p>
+            {(query || unread) && (
+              <button
+                className="small-button"
+                type="button"
+                onClick={() => {
+                  setSearch("");
+                  setQuery("");
+                  setUnread(false);
+                  selectOffset(0);
+                }}
+              >
+                پاک کردن فیلترها
+              </button>
+            )}
+          </div>
         )}
         <ul className="support-threads">
           {conversations?.map((thread) => (
@@ -190,7 +212,11 @@ export function SupportInbox({ refreshKey }: { refreshKey: number }) {
         ) : (
           <div className="support-empty">
             <Inbox size={29} aria-hidden="true" />
-            <p>برای خواندن پیام‌ها و پاسخ دادن، یک گفتگو را انتخاب کنید.</p>
+            <p>
+              {conversations?.length === 0
+                ? "پیام‌های جدید مشتریان اینجا نمایش داده می‌شوند"
+                : "برای خواندن پیام‌ها و پاسخ دادن، یک گفتگو را انتخاب کنید"}
+            </p>
           </div>
         )}
       </div>

@@ -1,0 +1,192 @@
+.admin-shell.workspace-signin {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  background: #fffef9;
+  padding: 16px;
+}
+.signin-side {
+  display: flex;
+  flex-direction: column;
+  gap: 40px;
+  padding: 20px clamp(24px, 4vw, 72px);
+}
+.signin-top,
+.workspace-signin-store,
+.signin-roles a,
+.signin-field > div,
+.signin-field button {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.signin-top {
+  justify-content: space-between;
+}
+.workspace-signin-store,
+.signin-credit {
+  color: var(--workspace-muted);
+  font-size: 0.875rem;
+}
+.workspace-signin-store:hover {
+  color: var(--workspace-accent);
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+.signin-credit {
+  font-size: 0.8125rem;
+  text-align: center;
+}
+.signin-content {
+  width: min(100%, 400px);
+  margin: auto;
+}
+.admin-form.login-form {
+  gap: 24px;
+}
+.login-form h1 {
+  font-size: 2rem;
+  color: var(--workspace-accent);
+  line-height: 1.4;
+  margin-block-end: 8px;
+}
+.login-form p {
+  font-size: 0.9375rem;
+}
+.signin-roles {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  padding: 4px;
+  border-radius: 12px;
+  background: #eeefe9;
+  color: var(--workspace-muted);
+}
+.signin-roles a {
+  justify-content: center;
+  min-height: 40px;
+  border-radius: 8px;
+  font-size: 0.9375rem;
+  font-weight: 500;
+}
+.signin-roles a:hover {
+  color: var(--workspace-accent);
+}
+.signin-roles [aria-current] {
+  background: var(--workspace-surface);
+  color: var(--workspace-accent);
+  box-shadow: 0 1px 4px #1419151c;
+}
+.signin-field {
+  display: grid;
+  gap: 8px;
+  font-weight: 500;
+}
+.signin-field > div {
+  background: var(--workspace-surface);
+  border: 1px solid #cdd4ce;
+  border-radius: 10px;
+  padding-inline: 16px 4px;
+  color: var(--workspace-muted);
+}
+.signin-field > div:focus-within {
+  box-shadow: 0 0 0 3px var(--workspace-accent-tint);
+  border-color: var(--workspace-accent);
+}
+.admin-shell .signin-field input {
+  min-height: 48px;
+  padding: 8px 4px;
+  background: transparent;
+  border: 0;
+  outline: none;
+  font-size: 1rem;
+}
+.signin-field button {
+  border: 0;
+  background: transparent;
+  width: 40px;
+  height: 40px;
+  justify-content: center;
+  border-radius: 8px;
+}
+.signin-field button:hover {
+  background: var(--cream);
+}
+.admin-shell .login-form .button {
+  width: 100%;
+  min-height: 52px;
+  font-size: 1rem;
+  margin-block-start: 4px;
+  gap: 12px;
+}
+.signin-art {
+  position: relative;
+  overflow: hidden;
+  border-radius: 20px;
+  background: #d9e7da;
+}
+.signin-art img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: 50% 42%;
+}
+@media (max-width: 900px) {
+  .admin-shell.workspace-signin {
+    grid-template-columns: minmax(400px, 1.1fr) 1fr;
+  }
+  .signin-side {
+    padding-inline: 16px 32px;
+  }
+}
+@media (max-width: 760px) {
+  .admin-shell.workspace-signin {
+    grid-template-columns: 1fr;
+    grid-template-rows: auto 1fr;
+    gap: 20px;
+  }
+  .signin-art {
+    grid-row: 1;
+    height: clamp(112px, 21svh, 200px);
+    border-radius: 12px;
+  }
+  .signin-art img {
+    object-position: 50% 58%;
+  }
+  .signin-side {
+    padding: 0 8px;
+    gap: 28px;
+  }
+  .signin-top {
+    width: min(100%, 400px);
+    margin-inline: auto;
+  }
+  .signin-top .workspace-brand {
+    font-size: 1rem;
+    gap: 8px;
+  }
+  .signin-top .brand-mark {
+    width: 36px;
+    height: 36px;
+  }
+  .workspace-signin-store {
+    font-size: 0.8125rem;
+  }
+  .admin-form.login-form {
+    gap: 16px;
+  }
+  .login-form h1 {
+    font-size: 1.625rem;
+  }
+  .login-form p {
+    font-size: 0.875rem;
+  }
+}
+@media (max-width: 760px) and (max-height: 700px) {
+  .signin-art {
+    display: none;
+  }
+  .admin-shell.workspace-signin {
+    grid-template-rows: 1fr;
+  }
+}

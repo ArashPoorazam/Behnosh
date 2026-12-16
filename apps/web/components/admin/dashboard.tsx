@@ -2,14 +2,7 @@
 
 import { useCallback, useEffect, useState } from "react";
 import dynamic from "next/dynamic";
-import Link from "next/link";
-import {
-  ArrowLeft,
-  Clock3,
-  LogOut,
-  PackageCheck,
-  Warehouse,
-} from "lucide-react";
+import { CalendarDays, RefreshCw, X, CheckCircle2 } from "lucide-react";
 import {
   api,
   errorMessage,
@@ -26,7 +19,7 @@ import {
 import type { components } from "@/lib/api-schema";
 import type { CatalogSuggestions } from "@/lib/catalog-suggestions";
 import { number } from "@/lib/money";
-import { BrandMark } from "../brand-shell";
+import { SignIn } from "./sign-in";
 import { InventoryPanel } from "./inventory-panel";
 import { OrdersPanel } from "./orders-panel";
 import { CatalogPanel } from "./catalog-panel";
@@ -64,8 +57,6 @@ export function Dashboard({
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
   const [loading, setLoading] = useState(true);
-  const [username, setUsername] = useState("");
-  const [password, setPassword] = useState("");
   const allowed = session?.staff && (staffWorkspace || session.admin);
 
   const refreshSession = useCallback((fresh = false) => {
@@ -83,18 +74,20 @@ export function Dashboard({
     return () => document.removeEventListener("visibilitychange", refresh);
   }, [refreshSession]);
 
-  async function authenticate(enter: boolean) {
+  async function authenticate(credentials?: {
+    username: string;
+    password: string;
+  }) {
     if (busy) return;
     setBusy(true);
     setError("");
     try {
-      const result = enter
-        ? await api.POST("/api/v1/login", { body: { username, password } })
+      const result = credentials
+        ? await api.POST("/api/v1/login", { body: credentials })
         : await api.POST("/api/v1/logout");
       const next = unwrap(result);
       setSession(next);
       updateSession(next);
-      setPassword("");
     } catch (e) {
       setError(errorMessage(e));
     } finally {
@@ -111,101 +104,21 @@ export function Dashboard({
         catalogOptions={catalogOptions}
         sessionError={error}
         signingOut={busy}
-        onSignOut={() => void authenticate(false)}
+        onSignOut={() => void authenticate()}
         onAccessChanged={() => void refreshSession(true)}
       />
     );
   }
 
   return (
-    <main id="main" className="admin-shell workspace-signin" tabIndex={-1}>
-      <div className="workspace-signin-card">
-        <Link
-          href="/"
-          className="workspace-signin-brand"
-          aria-label="بهنوش، خانه"
-        >
-          <BrandMark />
-        </Link>
-        {error && (
-          <div role="alert" className="error-message">
-            {error}
-          </div>
-        )}
-        {loading ? (
-          <p className="loading" role="status">
-            در حال بررسی دسترسی…
-          </p>
-        ) : session?.staff ? (
-          <section className="admin-form login-form">
-            <h1>حساب کارکنان</h1>
-            <p>
-              با حساب <bdi>{session.staff.username}</bdi> وارد شده‌اید.
-            </p>
-            <Link href="/staff" className="button dark">
-              ورود به فضای کار کارکنان
-            </Link>
-            <button
-              type="button"
-              className="text-button"
-              disabled={busy}
-              onClick={() => void authenticate(false)}
-            >
-              <LogOut size={16} aria-hidden="true" /> خروج
-            </button>
-          </section>
-        ) : (
-          <form
-            className="admin-form login-form"
-            onSubmit={(event) => {
-              event.preventDefault();
-              void authenticate(true);
-            }}
-          >
-            <h1>{staffWorkspace ? "ورود کارکنان" : "ورود مدیر"}</h1>
-            <label>
-              نام کاربری
-              <input
-                dir="ltr"
-                autoComplete="username"
-                required
-                maxLength={80}
-                value={username}
-                onChange={(event) => setUsername(event.target.value)}
-              />
-            </label>
-            <label>
-              گذرواژه
-              <input
-                dir="ltr"
-                type="password"
-                autoComplete="current-password"
-                required
-                maxLength={72}
-                value={password}
-                onChange={(event) => setPassword(event.target.value)}
-              />
-            </label>
-            <button className="button dark" disabled={busy}>
-              {busy
-                ? "در حال بررسی…"
-                : staffWorkspace
-                  ? "ورود به فضای کار"
-                  : "ورود به مدیریت"}
-            </button>
-            <Link
-              href={staffWorkspace ? "/admin" : "/staff"}
-              className="admin-login-link"
-            >
-              {staffWorkspace ? "ورود مدیر" : "ورود کارکنان"}
-            </Link>
-          </form>
-        )}
-        <Link href="/products" className="workspace-signin-store">
-          بازگشت به فروشگاه <ArrowLeft size={16} aria-hidden="true" />
-        </Link>
-      </div>
-    </main>
+    <SignIn
+      staffWorkspace={staffWorkspace}
+      loading={loading}
+      busy={busy}
+      error={error}
+      staff={session?.staff}
+      authenticate={authenticate}
+    />
   );
 }
 
@@ -313,25 +226,46 @@ function Workspace({
     return () => controller.abort();
   }, [reload, section, refreshKey]);
 
-  async function run(operation: () => Promise<void>) {
+  async function run(
+    operation: () => Promise<void>,
+    reportError: (message: string) => void = setError,
+  ) {
     if (busy || loading) return;
     setBusy(true);
     setError("");
     setNotice("");
     try {
       await operation();
-      setNotice("تغییرات ثبت شد.");
+      setNotice("تغییرات ثبت شد");
       if (section === "catalog") {
         await reload();
       } else {
         setRefreshKey((n) => n + 1);
       }
     } catch (e) {
-      setError(errorMessage(e));
+      reportError(errorMessage(e));
       onAccessChanged();
     } finally {
       setBusy(false);
     }
+  }
+
+  useEffect(() => {
+    if (!notice) return;
+    const timeout = window.setTimeout(() => setNotice(""), 5000);
+    return () => window.clearTimeout(timeout);
+  }, [notice]);
+
+  function refresh() {
+    onAccessChanged();
+    setRefreshKey((n) => n + 1);
+  }
+
+  function changePage(next: number) {
+    setOffset(next);
+    setData(undefined);
+    setNotice("");
+    window.scrollTo({ top: 0, behavior: "instant" });
   }
 
   const panel = section === data?.tab ? data : undefined;
@@ -368,10 +302,7 @@ function Workspace({
           setError("");
           window.scrollTo({ top: 0, behavior: "instant" });
         }}
-        onRefresh={() => {
-          onAccessChanged();
-          setRefreshKey((n) => n + 1);
-        }}
+        onRefresh={refresh}
         onSignOut={onSignOut}
       />
       <main
@@ -380,15 +311,46 @@ function Workspace({
         tabIndex={-1}
         aria-label={currentTab.title}
       >
+        <header className="workspace-heading">
+          <h1>{currentTab.title}</h1>
+          <div className="workspace-heading-tools">
+            <span className="workspace-date">
+              <CalendarDays size={18} aria-hidden="true" />
+              {new Intl.DateTimeFormat("fa-IR", {
+                dateStyle: "full",
+                timeZone: "Asia/Tehran",
+              }).format(new Date())}
+            </span>
+            {section !== "account" && (
+              <button
+                className="icon-button"
+                disabled={busy || loading}
+                onClick={refresh}
+                aria-label="تازه‌سازی اطلاعات"
+                title="تازه‌سازی اطلاعات"
+              >
+                <RefreshCw size={18} aria-hidden="true" />
+              </button>
+            )}
+          </div>
+        </header>
         {[sessionError, error].filter(Boolean).map((message, index) => (
           <p role="alert" className="error-message" key={index}>
             {message}
           </p>
         ))}
         {notice && (
-          <p role="status" className="success-message">
+          <div role="status" className="workspace-toast">
+            <CheckCircle2 size={18} aria-hidden="true" />
             {notice}
-          </p>
+            <button
+              type="button"
+              aria-label="بستن پیام"
+              onClick={() => setNotice("")}
+            >
+              <X size={18} aria-hidden="true" />
+            </button>
+          </div>
         )}
         {waiting && !panel && (
           <p role="status" className="loading">
@@ -401,45 +363,7 @@ function Workspace({
           aria-busy={busy || waiting}
         >
           {panel?.tab === "inventory" && (
-            <>
-              <div className="admin-stats">
-                <div>
-                  <PackageCheck size={20} aria-hidden="true" />
-                  <span>موجودی قابل فروش</span>
-                  <strong>
-                    {number(
-                      panel.items.reduce(
-                        (sum, item) => sum + item.available,
-                        0,
-                      ),
-                    )}
-                  </strong>
-                  <small>بسته، همه انبارها</small>
-                </div>
-                <div>
-                  <Clock3 size={20} aria-hidden="true" />
-                  <span>در انتظار پرداخت</span>
-                  <strong>
-                    {number(
-                      panel.items.reduce((sum, item) => sum + item.reserved, 0),
-                    )}
-                  </strong>
-                  <small>بسته رزروشده</small>
-                </div>
-                <div>
-                  <Warehouse size={20} aria-hidden="true" />
-                  <span>انبارهای فعال</span>
-                  <strong>
-                    {number(
-                      new Set(panel.items.map((item) => item.warehouse_id))
-                        .size,
-                    )}
-                  </strong>
-                  <small>تأمین سفارش از تهران</small>
-                </div>
-              </div>
-              <InventoryPanel inventory={panel.items} run={run} />
-            </>
+            <InventoryPanel inventory={panel.items} run={run} />
           )}
           {panel?.tab === "orders" && (
             <OrdersPanel orders={panel.items} run={run} />
@@ -465,14 +389,14 @@ function Workspace({
           <div className="pagination">
             <button
               disabled={offset === 0 || busy || waiting}
-              onClick={() => setOffset((n) => n - pageSize)}
+              onClick={() => changePage(offset - pageSize)}
             >
               قبلی
             </button>
             <span>{number(offset / pageSize + 1)}</span>
             <button
               disabled={busy || waiting || !hasNext}
-              onClick={() => setOffset((n) => n + pageSize)}
+              onClick={() => changePage(offset + pageSize)}
             >
               بعدی
             </button>

@@ -1,6 +1,10 @@
 "use client";
+import { WorkspaceSearch } from "./workspace-search";
 
 import { useState } from "react";
+import { Plus } from "lucide-react";
+import { normalizeSearch } from "@/lib/all-products";
+import { WorkspaceDialog, type RunOperation } from "./workspace-dialog";
 import { api, errorMessage, unwrap } from "@/lib/api";
 import type { components } from "@/lib/api-schema";
 
@@ -18,26 +22,39 @@ export function StaffPanel({
   onSave,
 }: {
   accounts: Account[];
-  onSave: (operation: () => Promise<void>) => Promise<void>;
+  onSave: RunOperation;
 }) {
   const [editing, setEditing] = useState<string>();
+  const [query, setQuery] = useState("");
+  const search = normalizeSearch(query);
+  const visible = accounts.filter((member) =>
+    normalizeSearch(member.name + " " + member.username).includes(search),
+  );
   const account = accounts.find((member) => member.id === editing);
 
   return (
     <>
       <section className="panel" aria-label="حساب‌های کارکنان">
-        <div className="panel-title">
+        <div className="panel-title staff-tools">
+          <WorkspaceSearch
+            label="جست‌وجوی کارکنان در این صفحه"
+            placeholder="نام یا نام کاربری در این صفحه"
+            value={query}
+            onChange={setQuery}
+          />
           <button
             type="button"
             className="button dark"
+            aria-haspopup="dialog"
             onClick={() => setEditing("new")}
           >
+            <Plus size={18} aria-hidden="true" />
             افزودن کارمند
           </button>
         </div>
-        {accounts.length ? (
+        {visible.length ? (
           <div className="table-wrap">
-            <table>
+            <table className="staff-table">
               <thead>
                 <tr>
                   <th>نام</th>
@@ -47,10 +64,10 @@ export function StaffPanel({
                 </tr>
               </thead>
               <tbody>
-                {accounts.map((member) => (
+                {visible.map((member) => (
                   <tr key={member.id}>
                     <td>
-                      {member.name}
+                      <bdi>{member.name}</bdi>
                       <small>
                         <bdi>{member.username}</bdi>
                       </small>
@@ -60,11 +77,19 @@ export function StaffPanel({
                         .map((permission) => permissionNames[permission])
                         .join("، ") || "بدون دسترسی"}
                     </td>
-                    <td>{member.active ? "فعال" : "غیرفعال"}</td>
+                    <td>
+                      <span
+                        className="admin-catalog-status"
+                        data-active={member.active}
+                      >
+                        {member.active ? "فعال" : "غیرفعال"}
+                      </span>
+                    </td>
                     <td>
                       <button
                         type="button"
                         className="small-button"
+                        aria-haspopup="dialog"
                         onClick={() => setEditing(member.id)}
                       >
                         ویرایش حساب
@@ -76,7 +101,11 @@ export function StaffPanel({
             </table>
           </div>
         ) : (
-          <p className="muted">در این صفحه حسابی برای نمایش وجود ندارد.</p>
+          <p className="muted">
+            {query
+              ? "حسابی با این مشخصات پیدا نشد"
+              : "در این صفحه حسابی برای نمایش وجود ندارد"}
+          </p>
         )}
       </section>
       {(editing === "new" || account) && (
@@ -97,7 +126,7 @@ function StaffEditor({
   close,
 }: {
   account?: Account;
-  onSave: (operation: () => Promise<void>) => Promise<void>;
+  onSave: RunOperation;
   close: () => void;
 }) {
   const [name, setName] = useState(account?.name || "");
@@ -109,35 +138,33 @@ function StaffEditor({
   const [active, setActive] = useState(account?.active ?? true);
 
   return (
-    <form
-      className="panel admin-form"
-      onSubmit={(event) => {
-        event.preventDefault();
-        void onSave(async () => {
-          if (account) {
-            unwrap(
-              await api.PATCH("/api/v1/admin/staff/{id}", {
-                params: { path: { id: account.id } },
-                body: {
-                  name,
-                  permissions,
-                  active,
-                  password: password || undefined,
-                },
-              }),
-            );
-          } else {
-            unwrap(
-              await api.POST("/api/v1/admin/staff", {
-                body: { username, name, permissions, password },
-              }),
-            );
-          }
-          close();
-        });
+    <WorkspaceDialog
+      title={account ? `ویرایش حساب ${account.name}` : "حساب کارمند جدید"}
+      submitLabel={account ? "ذخیره حساب" : "ایجاد حساب"}
+      close={close}
+      run={onSave}
+      save={async () => {
+        if (account) {
+          unwrap(
+            await api.PATCH("/api/v1/admin/staff/{id}", {
+              params: { path: { id: account.id } },
+              body: {
+                name,
+                permissions,
+                active,
+                password: password || undefined,
+              },
+            }),
+          );
+        } else {
+          unwrap(
+            await api.POST("/api/v1/admin/staff", {
+              body: { username, name, permissions, password },
+            }),
+          );
+        }
       }}
     >
-      <h2>{account ? `ویرایش حساب ${account.name}` : "حساب کارمند جدید"}</h2>
       <label>
         نام نمایشی
         <input
@@ -156,7 +183,7 @@ function StaffEditor({
             required
             minLength={3}
             maxLength={80}
-            pattern="[A-Za-z0-9._\\-]+"
+            pattern={"[A-Za-z0-9._\\-]+"}
             autoComplete="off"
             value={username}
             onChange={(event) => setUsername(event.target.value)}
@@ -207,15 +234,7 @@ function StaffEditor({
           حساب فعال
         </label>
       )}
-      <div className="form-actions">
-        <button className="button dark">
-          {account ? "ذخیره حساب" : "ایجاد حساب"}
-        </button>
-        <button type="button" className="text-button" onClick={close}>
-          انصراف
-        </button>
-      </div>
-    </form>
+    </WorkspaceDialog>
   );
 }
 
@@ -261,6 +280,7 @@ export function StaffPassword() {
       }}
     >
       <h2>تغییر گذرواژه</h2>
+      <p className="muted">برای گذرواژه جدید حداقل ۱۲ نویسه انتخاب کنید.</p>
       {error && (
         <p className="error-message" role="alert">
           {error}

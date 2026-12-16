@@ -1,4 +1,5 @@
 "use client";
+import { WorkspaceSearch } from "./workspace-search";
 
 import { useEffect, useRef, useState, type MouseEvent } from "react";
 import { ChevronLeft, Plus } from "lucide-react";
@@ -22,6 +23,7 @@ export function CatalogPanel({
 }) {
   const [editing, setEditing] = useState("");
   const [search, setSearch] = useState("");
+  const [status, setStatus] = useState("");
   const opener = useRef<HTMLButtonElement>(null);
   const query = normalizeSearch(search);
   const existing = products.find((product) => product.id === editing);
@@ -45,27 +47,39 @@ export function CatalogPanel({
 
   const visible = products.filter(
     (product) =>
-      !query ||
-      normalizeSearch(
-        [
-          product.name,
-          product.details?.brand || suggestions.showcase[product.asset]?.brand,
-          ...product.variants.map((variant) => variant.sku),
-        ].join(" "),
-      ).includes(query),
+      (!status || Boolean(product.details?.active) === (status === "active")) &&
+      (!query ||
+        normalizeSearch(
+          [
+            product.name,
+            product.details?.brand ||
+              suggestions.showcase[product.asset]?.brand,
+            ...product.variants.map((variant) => variant.sku),
+          ].join(" "),
+        ).includes(query)),
   );
 
   return (
     <>
-      <div className="panel admin-form admin-catalog-controls">
-        <label>
-          جستجوی محصول یا کد بسته
-          <input
-            type="search"
-            value={search}
-            onChange={(event) => setSearch(event.target.value)}
-          />
-        </label>
+      <div className="panel admin-catalog-controls">
+        <WorkspaceSearch
+          label="جستجوی محصول یا کد بسته"
+          placeholder="نام محصول، برند یا کد بسته"
+          value={search}
+          onChange={setSearch}
+        />
+        <select
+          aria-label="فیلتر وضعیت محصول"
+          value={status}
+          onChange={(e) => setStatus(e.target.value)}
+        >
+          <option value="">همه محصولات</option>
+          <option value="active">فعال</option>
+          <option value="inactive">غیرفعال و پیش‌نویس</option>
+        </select>
+        <span className="muted" role="status">
+          {number(visible.length)} محصول
+        </span>
         <button
           type="button"
           className="button dark"
@@ -141,7 +155,17 @@ export function CatalogPanel({
         </ul>
       ) : (
         <p className="muted" role="status">
-          محصولی پیدا نشد.
+          محصولی پیدا نشد{" "}
+          <button
+            className="small-button"
+            type="button"
+            onClick={() => {
+              setStatus("");
+              setSearch("");
+            }}
+          >
+            پاک کردن فیلترها
+          </button>
         </p>
       )}
       {(editing === "new" || existing) && (

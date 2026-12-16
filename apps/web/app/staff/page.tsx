@@ -4,6 +4,7 @@ import { catalogSuggestions } from "@/lib/catalog-suggestions";
 
 export const metadata = {
   title: "فضای کار کارکنان | بهنوش",
+  icons: { icon: "/assets/brand/behnoush-official.png" },
   robots: { index: false, follow: false },
 };
 

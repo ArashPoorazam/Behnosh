@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { Fragment, useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import {
   Boxes,
@@ -104,9 +104,12 @@ export function WorkspaceNavigation(props: NavigationProps) {
           aria-haspopup="dialog"
           onClick={showDrawer}
         >
-          <Menu size={22} aria-hidden="true" />
+          <Menu size={18} aria-hidden="true" />
           <span>منو</span>
         </button>
+        <span className="workspace-mobile-title">
+          {props.sections.find((s) => s.id === props.current)?.title}
+        </span>
         {props.current !== "account" && (
           <button
             type="button"
@@ -115,7 +118,7 @@ export function WorkspaceNavigation(props: NavigationProps) {
             disabled={props.busy || props.refreshing}
             onClick={props.onRefresh}
           >
-            <RefreshCw size={17} aria-hidden="true" />
+            <RefreshCw size={18} aria-hidden="true" />
           </button>
         )}
       </div>
@@ -131,7 +134,6 @@ export function WorkspaceNavigation(props: NavigationProps) {
       >
         <DrawerContents
           {...props}
-          mobile
           onSelect={(id) => {
             props.onSelect(id);
             drawer.current?.close();
@@ -144,7 +146,7 @@ export function WorkspaceNavigation(props: NavigationProps) {
               aria-label="بستن منو"
               onClick={() => drawer.current?.close()}
             >
-              <X size={20} aria-hidden="true" />
+              <X size={18} aria-hidden="true" />
             </button>
           }
         />
@@ -161,16 +163,12 @@ function DrawerContents({
   staffWorkspace,
   busy,
   signingOut,
-  refreshing,
   onSelect,
-  onRefresh,
   onSignOut,
   compact = false,
-  mobile = false,
   control,
 }: NavigationProps & {
   compact?: boolean;
-  mobile?: boolean;
   control: React.ReactNode;
 }) {
   return (
@@ -178,42 +176,46 @@ function DrawerContents({
       <div className="workspace-drawer-top">
         <Link href="/" className="workspace-brand" aria-label="بهنوش، خانه">
           <BrandMark />
-          <span className="workspace-drawer-label">بهنوش</span>
+          <span className="workspace-drawer-label">
+            بهنوش
+            <small>
+              {staffWorkspace ? "فضای کار کارکنان" : "مدیریت فروشگاه"}
+            </small>
+          </span>
         </Link>
         {control}
       </div>
       <nav className="workspace-nav" aria-label="بخش‌های فضای کار">
-        {sections.map(({ id, title, icon: Icon }) => (
-          <button
-            type="button"
-            className="workspace-drawer-item"
-            key={id}
-            disabled={busy}
-            aria-current={current === id ? "page" : undefined}
-            aria-label={title}
-            title={compact ? title : undefined}
-            onClick={() => onSelect(id)}
-          >
-            <Icon size={19} aria-hidden="true" />
-            <span className="workspace-drawer-label">{title}</span>
-          </button>
+        {sections.map(({ id, title, icon: Icon }, index) => (
+          <Fragment key={id}>
+            {(index === 0 ||
+              id === "history" ||
+              (id === "account" && !isAdmin && index > 0)) && (
+              <span className="workspace-group workspace-drawer-label">
+                {id === "history"
+                  ? "مدیریت"
+                  : id === "account"
+                    ? "شخصی"
+                    : "فروشگاه"}
+              </span>
+            )}
+            <button
+              type="button"
+              className="workspace-drawer-item"
+              disabled={busy}
+              aria-current={current === id ? "page" : undefined}
+              aria-label={title}
+              title={compact ? title : undefined}
+              onClick={() => onSelect(id)}
+            >
+              <Icon size={18} aria-hidden="true" />
+              <span className="workspace-drawer-label">{title}</span>
+            </button>
+          </Fragment>
         ))}
       </nav>
       <div className="workspace-drawer-footer">
         <div className="workspace-drawer-tools">
-          {!mobile && current !== "account" && (
-            <button
-              type="button"
-              className="workspace-drawer-item"
-              disabled={busy || refreshing}
-              aria-label="تازه‌سازی اطلاعات"
-              title={compact ? "تازه‌سازی اطلاعات" : undefined}
-              onClick={onRefresh}
-            >
-              <RefreshCw size={17} aria-hidden="true" />
-              <span className="workspace-drawer-label">تازه‌سازی اطلاعات</span>
-            </button>
-          )}
           {staffWorkspace && isAdmin && (
             <Link
               href="/admin"
@@ -240,7 +242,9 @@ function DrawerContents({
             <UserRound size={18} aria-hidden="true" />
           </span>
           <div className="workspace-profile-copy workspace-drawer-label">
-            <strong title={staffName}>{staffName}</strong>
+            <strong title={staffName}>
+              <bdi>{staffName}</bdi>
+            </strong>
             <small>{isAdmin ? "مدیر" : "کارمند"}</small>
           </div>
           <button

@@ -1,25 +1,17 @@
 "use client";
+import { WorkspaceSearch } from "./workspace-search";
 
 import { useState } from "react";
-import {
-  ArrowLeft,
-  CheckCheck,
-  ClipboardList,
-  Inbox,
-  Package,
-  PackageCheck,
-  PackageOpen,
-  Search,
-} from "lucide-react";
+import { ArrowLeft, Inbox } from "lucide-react";
 import { normalizeSearch } from "@/lib/all-products";
 import { api, unwrap, type Order } from "@/lib/api";
 import { date, number, orderStatus, toman } from "@/lib/money";
 
 const filters = [
-  { id: "all", title: "همه سفارش‌ها", icon: ClipboardList },
-  { id: "paid", title: "آماده پردازش", icon: PackageOpen },
-  { id: "processing", title: "در حال آماده‌سازی", icon: PackageCheck },
-  { id: "shipped", title: "ارسال‌شده", icon: CheckCheck },
+  { id: "all", title: "همه سفارش‌ها" },
+  { id: "paid", title: "آماده پردازش" },
+  { id: "processing", title: "در حال آماده‌سازی" },
+  { id: "shipped", title: "ارسال‌شده" },
 ] as const;
 type Filter = (typeof filters)[number]["id"];
 
@@ -46,7 +38,7 @@ export function OrdersPanel({
         role="group"
         aria-label="وضعیت سفارش‌های این صفحه"
       >
-        {filters.map(({ id, title, icon: Icon }) => (
+        {filters.map(({ id, title }) => (
           <button
             key={id}
             type="button"
@@ -55,9 +47,6 @@ export function OrdersPanel({
             aria-pressed={filter === id}
             onClick={() => setFilter(id)}
           >
-            <span className="order-filter-icon">
-              <Icon size={20} aria-hidden="true" />
-            </span>
             <span className="order-filter-copy">
               <span>{title}</span>
               <strong>
@@ -73,17 +62,13 @@ export function OrdersPanel({
       </div>
       <section className="panel order-queue" aria-label="فهرست سفارش‌ها">
         <div className="order-queue-tools">
-          <div className="order-search">
-            <Search size={18} aria-hidden="true" />
-            <input
-              type="search"
-              aria-label="جست‌وجو با شماره سفارش"
-              placeholder="جست‌وجو با شماره سفارش"
-              maxLength={80}
-              value={search}
-              onChange={(event) => setSearch(event.target.value)}
-            />
-          </div>
+          <WorkspaceSearch
+            label="جست‌وجو با شماره سفارش"
+            placeholder="شماره سفارش در این صفحه"
+            maxLength={80}
+            value={search}
+            onChange={setSearch}
+          />
           <p role="status" className="order-result-count">
             {number(visible.length)} از {number(orders.length)} سفارش این صفحه
           </p>
@@ -145,9 +130,6 @@ export function OrdersPanel({
                   return (
                     <tr role="row" key={order.id}>
                       <td role="cell" className="order-number">
-                        <span className="order-number-icon">
-                          <Package size={17} aria-hidden="true" />
-                        </span>
                         <bdi title={order.id}>{order.id.slice(0, 8)}</bdi>
                       </td>
                       <td role="cell" className="order-date">
