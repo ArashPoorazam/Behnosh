@@ -170,30 +170,12 @@
   letter-spacing: 1.3px;
   text-shadow: 0 1px 8px #000a;
 }
-.home-reel-bottom {
+.home-reel-error {
   position: absolute;
   bottom: max(30px, env(safe-area-inset-bottom));
   inset-inline: 5%;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-}
-.home-reel-bottom a {
-  display: inline-flex;
-  gap: 18px;
-  align-items: center;
-  font-size: 14px;
-  min-height: 44px;
-}
-.home-reel-pause {
-  display: grid;
-  place-items: center;
-  width: 44px;
-  height: 44px;
-  background: #0002;
-  border: 1px solid #ffffff80;
-  border-radius: 50%;
-  color: #fff;
+  text-align: end;
+  pointer-events: none;
 }
 /* The same video becomes the player; the page never locks or jumps. */
 .home-reel-center,
@@ -207,13 +189,6 @@
 }
 .home-reel[data-watching="true"] .home-reel-video {
   object-fit: cover;
-}
-.home-reel-bottom {
-  pointer-events: none;
-  justify-content: flex-end;
-}
-.home-reel-bottom button {
-  pointer-events: auto;
 }
 /* The can sequence follows the opening film. */
 .brand-homepage .brand-hero {
@@ -368,7 +343,7 @@
   .home-reel {
     min-height: 560px;
   }
-  .home-reel-bottom {
+  .home-reel-error {
     bottom: max(24px, env(safe-area-inset-bottom));
   }
 }

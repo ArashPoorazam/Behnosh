@@ -5,6 +5,7 @@ import { usePathname } from "next/navigation";
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { Ellipsis, X } from "lucide-react";
 import { BrandMark } from "./brand-shell";
+import { useScrollVisibility } from "./use-scroll-visibility";
 
 export function HomeHeader({
   action,
@@ -15,10 +16,11 @@ export function HomeHeader({
   navigation?: ReactNode;
   trackScroll?: boolean;
 }) {
-  const isHome = usePathname() === "/";
+  const pathname = usePathname();
+  const isHome = pathname === "/";
   const homePath = isHome ? "" : "/";
   const [menu, setMenu] = useState(false);
-  const [visible, setVisible] = useState(true);
+  const visible = useScrollVisibility(pathname, trackScroll);
   const header = useRef<HTMLElement>(null);
   const menuButton = useRef<HTMLButtonElement>(null);
   const hasNavigation = navigation !== null;
@@ -26,8 +28,6 @@ export function HomeHeader({
 
   useEffect(() => {
     if (!trackScroll) return;
-    let last = window.scrollY;
-    let accumulated = 0;
     let frame = 0;
     const element = header.current;
     const page = element?.closest(".brand-homepage");
@@ -51,28 +51,16 @@ export function HomeHeader({
     const scheduleColor = () => {
       if (!frame) frame = requestAnimationFrame(updateColor);
     };
-    const onScroll = () => {
-      const next = Math.max(0, window.scrollY);
-      const delta = next - last;
-      accumulated =
-        Math.sign(delta) === Math.sign(accumulated)
-          ? accumulated + delta
-          : delta;
-      if (next < 80 || accumulated < -12) setVisible(true);
-      else if (accumulated > 24) setVisible(false);
-      scheduleColor();
-      last = next;
-    };
     const observer = new ResizeObserver(scheduleColor);
     if (element) observer.observe(element);
     for (const section of sections) observer.observe(section);
-    onScroll();
-    window.addEventListener("scroll", onScroll, { passive: true });
+    scheduleColor();
+    window.addEventListener("scroll", scheduleColor, { passive: true });
     window.addEventListener("resize", scheduleColor);
     return () => {
       cancelAnimationFrame(frame);
       observer.disconnect();
-      window.removeEventListener("scroll", onScroll);
+      window.removeEventListener("scroll", scheduleColor);
       window.removeEventListener("resize", scheduleColor);
       element?.style.removeProperty("--header-ink");
     };

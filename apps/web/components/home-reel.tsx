@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { Pause, Play } from "lucide-react";
+import { Play } from "lucide-react";
 
 const reel = "/assets/reel/behnoush-reel-v1.mp4";
 const poster = "/assets/reel/behnoush-reel-poster-v1.webp";
@@ -12,7 +12,6 @@ export function HomeReel() {
   const playButton = useRef<HTMLButtonElement>(null);
   const [paused, setPaused] = useState(false);
   const [manualPlay, setManualPlay] = useState(false);
-  const [playing, setPlaying] = useState(false);
   const [failed, setFailed] = useState(false);
   const [watching, setWatching] = useState(false);
 
@@ -28,7 +27,7 @@ export function HomeReel() {
         !paused &&
         (!motion.matches || manualPlay)
       ) {
-        void film.play().catch(() => setPlaying(false));
+        void film.play().catch(() => undefined);
       } else {
         film.pause();
       }
@@ -59,7 +58,7 @@ export function HomeReel() {
     setPaused(false);
     film.currentTime = 0;
     film.muted = false;
-    void film.play().catch(() => setPlaying(false));
+    void film.play().catch(() => undefined);
     film.focus({ preventScroll: true });
   };
   const close = () => {
@@ -68,7 +67,7 @@ export function HomeReel() {
     if (video.current) {
       video.current.muted = true;
       video.current.loop = true;
-      void video.current.play().catch(() => setPlaying(false));
+      void video.current.play().catch(() => undefined);
     }
     requestAnimationFrame(() =>
       playButton.current?.focus({ preventScroll: true }),
@@ -111,8 +110,6 @@ export function HomeReel() {
         poster={poster}
         tabIndex={watching ? 0 : -1}
         aria-label="فیلم معرفی نوشیدنی‌های بهنوش"
-        onPlay={() => setPlaying(true)}
-        onPause={() => setPlaying(false)}
         onEnded={close}
         onError={() => setFailed(true)}
       />
@@ -141,33 +138,11 @@ export function HomeReel() {
           BEHNOUSH · SINCE 1966
         </span>
       </div>
-      <div className="home-reel-bottom">
-        {!failed && !watching && (
-          <button
-            className="home-reel-pause"
-            aria-label={
-              playing ? "توقف ویدیوی پس‌زمینه" : "پخش ویدیوی پس‌زمینه"
-            }
-            onClick={() => {
-              if (playing) setPaused(true);
-              else {
-                setManualPlay(true);
-                setPaused(false);
-                void video.current?.play().catch(() => setPlaying(false));
-              }
-            }}
-          >
-            {playing ? (
-              <Pause size={17} aria-hidden="true" />
-            ) : (
-              <Play size={17} aria-hidden="true" />
-            )}
-          </button>
-        )}
-        {failed && (
-          <p role="status">پخش فیلم در دسترس نیست. لطفاً دوباره تلاش کنید.</p>
-        )}
-      </div>
+      {failed && (
+        <p className="home-reel-error" role="status">
+          پخش فیلم در دسترس نیست. لطفاً دوباره تلاش کنید.
+        </p>
+      )}
     </section>
   );
 }

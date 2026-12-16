@@ -4,6 +4,7 @@ import dynamic from "next/dynamic";
 import { usePathname } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import { Headphones, MessageCircle, Minus } from "lucide-react";
+import { useScrollVisibility } from "../use-scroll-visibility";
 import styles from "./support.module.css";
 
 const SupportChat = dynamic(
@@ -20,12 +21,13 @@ const SupportChat = dynamic(
 export function SupportLauncher() {
   const pathname = usePathname();
   if (/^\/(admin|staff)(\/|$)/.test(pathname)) return null;
-  return <StorefrontSupport />;
+  return <StorefrontSupport pathname={pathname} />;
 }
 
-function StorefrontSupport() {
+function StorefrontSupport({ pathname }: { pathname: string }) {
   const [open, setOpen] = useState(false);
   const [visited, setVisited] = useState(false);
+  const visible = useScrollVisibility(pathname);
   const trigger = useRef<HTMLButtonElement>(null);
   const closeButton = useRef<HTMLButtonElement>(null);
   const panel = useRef<HTMLElement>(null);
@@ -64,7 +66,7 @@ function StorefrontSupport() {
       <button
         ref={trigger}
         type="button"
-        className={styles.launcher}
+        className={`${styles.launcher}${visible || open ? "" : ` ${styles.launcherHidden}`}`}
         aria-label="گفتگو با پشتیبانی"
         aria-expanded={open}
         aria-controls="behnoush-support"
@@ -77,7 +79,6 @@ function StorefrontSupport() {
         }}
       >
         <MessageCircle size={21} aria-hidden="true" />
-        <span>پشتیبانی</span>
       </button>
       <section
         id="behnoush-support"
