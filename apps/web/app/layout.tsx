@@ -8,7 +8,7 @@ import { SupportLauncher } from "@/components/support/support-launcher";
 export const metadata: Metadata = {
   title: "بهنوش | ۶۰ سال، یک دنیا طعم",
   description:
-    "بهنوش؛ ۶۰ سال کیفیت، طعم خاطره و همراهی. دنیای نوشیدنی‌ها، خانواده برندها و تازه‌های بهنوش.",
+    "بهنوش؛ ۶۰ سال کیفیت، طعم خاطره و همراهی. با خانوادهٔ برندهای بهنوش و داستان دلستر، از دانهٔ جو تا عطر رازک، آشنا شوید.",
 };
 export default function RootLayout({
   children,

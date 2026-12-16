@@ -1,6 +1,7 @@
 /* The opening film has its own surface; the existing can journey follows it. */
 :root {
   --site-header-height: 108px;
+  --reel-header-shade: #080d1499;
 }
 .home-header {
   padding: 0;
@@ -117,7 +118,7 @@
   pointer-events: none;
   background: linear-gradient(
     180deg,
-    #080d146b,
+    var(--reel-header-shade),
     #080d1408 32%,
     #080d1420 65%,
     #080d1470

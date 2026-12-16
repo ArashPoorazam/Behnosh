@@ -1,0 +1,358 @@
+/* Hallmark · v2.0.0 · component · theme: Behnoush · genre: atmospheric · signature: amber splash threading the Delster bottle · brand: Behnoush (spec 2026-12-16) */
+/* Hallmark · pre-emit critique: P4 H5 E4 S5 R4 V4 · weakest: restraint, removed the separate legend in favour of chapter controls */
+/* Hallmark · waive 39b · existing homepage cinema control · the opening film’s circular play target remains large enough for its icon and two lines of Persian text */
+:root {
+  --hops-light: #697537;
+  --hops-mid: #2f462c;
+  --hops-shadow: #0e2419;
+  --malt-shadow: #330b15;
+  --malt-red: #611220;
+  --malt-light: #ad4024;
+  --malt-gold: #ffd18a;
+  --malt-copy: #ffe9da;
+  --malt-rule: #fff3da5c;
+  --malt-ground: #210510ad;
+}
+
+html,
+body {
+  overflow-x: clip;
+}
+html:has(#malt-story:target) {
+  scroll-behavior: auto;
+}
+.malt-story {
+  position: relative;
+  color: var(--paper);
+  background: var(--malt-shadow);
+  scroll-margin-block-start: -24px;
+}
+.malt-stage {
+  overflow: clip;
+  position: relative;
+  background: radial-gradient(
+    ellipse 66% 94% at 29% 46%,
+    var(--malt-light),
+    var(--malt-red) 53%,
+    var(--malt-shadow)
+  );
+}
+.malt-hops-light {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  opacity: 0;
+  background: radial-gradient(
+    ellipse 66% 94% at 29% 46%,
+    var(--hops-light),
+    var(--hops-mid) 53%,
+    var(--hops-shadow)
+  );
+}
+.malt-layout {
+  position: relative;
+  margin-inline: auto;
+  width: min(91%, 1450px);
+  display: grid;
+  direction: ltr;
+  grid-template-columns: minmax(0, 1.28fr) minmax(0, 1fr);
+  align-items: center;
+  gap: 5%;
+  padding-block: clamp(112px, 14svh, 144px) 72px;
+}
+.malt-art {
+  position: relative;
+  width: min(100%, 79svh);
+  justify-self: center;
+  aspect-ratio: 1;
+  isolation: isolate;
+  pointer-events: none;
+  user-select: none;
+}
+.malt-art::before {
+  content: "";
+  position: absolute;
+  inset: 92% 23% -2%;
+  background: radial-gradient(
+    ellipse closest-side,
+    var(--malt-ground),
+    transparent
+  );
+  transform: rotate(-4deg);
+  opacity: 0.7;
+}
+.malt-art > * {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  display: block;
+  max-width: none;
+}
+.malt-bottle {
+  z-index: 2;
+  width: 42%;
+  height: 100%;
+  transform: translate(-50%, -50%) rotate(12deg);
+}
+.malt-bottle > * {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+.malt-bottle img {
+  padding-block: 4%;
+}
+.malt-bottle[data-ready] img,
+.malt-bottle:not([data-ready]) canvas {
+  visibility: hidden;
+}
+.malt-splash {
+  width: 106%;
+  transform: translate(-50%, -50%) translateY(-23%) rotate(-9deg);
+  z-index: 1;
+}
+.malt-splash.malt-front {
+  z-index: 3;
+  clip-path: polygon(15% 54%, 85% 40%, 85% 100%, 15% 100%);
+}
+.malt-barley {
+  width: 48%;
+  transform: translate(-50%, -50%) translate(-68%, 0) rotate(-85deg) scale(0.58);
+}
+.malt-sprig {
+  width: 38%;
+  z-index: 3;
+  transform: translate(-50%, -50%) translate(58%, 52%) rotate(-15deg)
+    scale(0.75);
+}
+.malt-hops {
+  width: 31%;
+  transform: translate(-50%, -50%) translate(95%, -77%) rotate(-70deg)
+    scale(0.52);
+}
+.malt-bud {
+  width: 22%;
+  z-index: 3;
+  transform: translate(-50%, -50%) translate(-156%, 100%) rotate(128deg)
+    scale(0.72);
+}
+.malt-leaf {
+  width: 23%;
+  transform: translate(-50%, -50%) translate(168%, -55%) rotate(60deg)
+    scale(0.45);
+}
+.malt-grain {
+  width: 5.2%;
+  aspect-ratio: 1;
+  background: url("/assets/malt-story/grain.webp") center / contain no-repeat;
+  display: none;
+}
+.malt-script {
+  direction: rtl;
+  padding-inline-start: 7%;
+  min-width: 0;
+}
+.malt-chapters {
+  display: grid;
+  gap: 24px;
+}
+.brand-site .malt-chapters h3 {
+  font-size: clamp(28px, 3.2vw, 52px);
+  font-weight: 900;
+  line-height: 1.28;
+  margin-bottom: 12px;
+  min-width: 0;
+  overflow-wrap: break-word;
+  text-wrap: balance;
+}
+.malt-chapters p {
+  color: var(--malt-copy);
+  max-width: 38ch;
+  font-size: clamp(16px, 1.35vw, 21px);
+  text-wrap: pretty;
+  margin: 0;
+  line-height: 1.95;
+}
+.malt-index {
+  display: none;
+}
+.malt-story[data-motion] {
+  height: 235svh;
+}
+[data-motion] .malt-stage {
+  position: sticky;
+  top: 0;
+  height: 100svh;
+  display: grid;
+}
+[data-motion] .malt-layout {
+  padding-block: 0;
+  width: min(91%, 1450px);
+}
+[data-motion] .malt-art > * {
+  transform: none;
+}
+[data-motion] .malt-grain {
+  display: block;
+}
+[data-motion] .malt-chapters {
+  gap: 0;
+}
+[data-motion] .malt-chapters article {
+  grid-area: 1 / 1;
+  align-self: start;
+  opacity: 0;
+  pointer-events: none;
+}
+[data-motion] .malt-chapters article[data-current] {
+  opacity: 1;
+  pointer-events: auto;
+  animation: malt-chapter-in 340ms ease-out;
+}
+@keyframes malt-chapter-in {
+  from {
+    opacity: 0.25;
+    transform: translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+.malt-grain:is(:nth-of-type(4), :nth-of-type(11)) {
+  filter: blur(2px);
+}
+.brand-site [data-motion] .malt-chapters h3 {
+  font-size: clamp(45px, min(6.6vw, 11svh), 110px);
+  line-height: 1.23;
+  margin: 0 0 clamp(20px, 3svh, 36px);
+}
+[data-motion] .malt-chapters h3 span {
+  display: block;
+}
+[data-motion] .malt-index {
+  display: flex;
+  align-items: center;
+  margin-top: clamp(20px, 5svh, 56px);
+  gap: clamp(12px, 1.5vw, 24px);
+  max-width: 465px;
+}
+.malt-index button {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: flex-start;
+  flex: 1;
+  white-space: nowrap;
+  gap: 0.6em;
+  background: none;
+  padding: 16px 0;
+  min-height: 48px;
+  font-weight: 700;
+  font-size: clamp(15px, 1.21vw, 19px);
+  border: 0;
+  border-top: 1px solid var(--malt-rule);
+  color: var(--malt-copy);
+}
+.malt-index button::before {
+  content: "";
+  position: absolute;
+  inset: -2px 0 auto;
+  height: 3px;
+  transform-origin: right;
+  transform: scaleX(0);
+  background: var(--malt-gold);
+  transition: transform 280ms ease-out;
+}
+.malt-index button span {
+  font-size: 0.88em;
+  font-weight: 400;
+  font-variant-numeric: tabular-nums;
+}
+.malt-index button[aria-current]::before {
+  transform: scaleX(1);
+}
+.malt-index button:is([aria-current], :hover, :focus-visible) {
+  color: var(--malt-gold);
+}
+.malt-index button:disabled {
+  opacity: 0.55;
+  cursor: default;
+}
+.malt-index button:active {
+  opacity: 0.8;
+}
+.brand-site .malt-index button:focus-visible {
+  outline: 2px solid var(--paper);
+  outline-offset: 4px;
+}
+@media (max-width: 820px) and (orientation: portrait), (max-width: 660px) {
+  .malt-stage {
+    background: radial-gradient(
+      ellipse 90% 60% at 46% 28%,
+      var(--malt-light),
+      var(--malt-red) 56%,
+      var(--malt-shadow)
+    );
+  }
+  .malt-hops-light {
+    background: radial-gradient(
+      ellipse 90% 60% at 46% 28%,
+      var(--hops-light),
+      var(--hops-mid) 56%,
+      var(--hops-shadow)
+    );
+  }
+  .malt-layout {
+    grid-template-columns: minmax(0, 1fr);
+    justify-items: center;
+    align-content: center;
+    gap: clamp(20px, 3.5svh, 36px);
+    padding-block: 92px 64px;
+  }
+  .malt-art {
+    width: min(88%, 45svh);
+  }
+  .malt-script {
+    width: min(96%, 520px);
+    padding: 0;
+    text-align: center;
+  }
+  .brand-site [data-motion] .malt-chapters h3 {
+    font-size: clamp(28px, min(8.7vw, 5.2svh), 54px);
+    margin-bottom: 12px;
+  }
+  [data-motion] .malt-chapters h3 span {
+    display: inline;
+  }
+  .malt-chapters p {
+    margin-inline: auto;
+    font-size: clamp(16px, 2.1svh, 19px);
+    line-height: 1.78;
+    text-wrap: balance;
+  }
+  [data-motion] .malt-index {
+    margin: clamp(20px, 3.6svh, 32px) auto 0;
+  }
+  .malt-index button {
+    justify-content: center;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  [data-motion] .malt-chapters article[data-current] {
+    animation: none;
+  }
+  .malt-index button::before {
+    transition: none;
+  }
+}
+@media (min-width: 801px) {
+  .brand-homepage .brand-footer {
+    padding-top: clamp(140px, 16vw, 260px);
+  }
+  .brand-homepage .footer-fountain {
+    height: calc(100% + clamp(136px, 15vw, 248px));
+  }
+}

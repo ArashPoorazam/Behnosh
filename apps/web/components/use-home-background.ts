@@ -8,7 +8,6 @@ const chapters = [
   [".product-universe", "--home-mint"],
   [".brand-families", "--home-blue"],
   [".heritage", "--home-apricot"],
-  [".news-story", "--home-sage"],
 ] as const;
 
 export function useHomeBackground(root: RefObject<HTMLDivElement | null>) {

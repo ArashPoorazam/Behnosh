@@ -5,7 +5,7 @@ import { gsap } from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { ShowcaseStage } from "./showcase-stage";
 import { BrandFooter } from "./brand-shell";
-import { BrandNews } from "./brand-news";
+import { MaltStory } from "./malt-story";
 import { Bubbles } from "./brand-bubbles";
 import { ProductUniverse } from "./product-universe";
 import { brands } from "@/lib/brand-content";
@@ -237,7 +237,7 @@ export default function BrandLanding() {
             <strong>بهنوش؛ ۶۰ سال تجربه، یک دنیا طعم، یک عمر خاطره</strong>
           </div>
         </section>
-        <BrandNews />
+        <MaltStory />
       </main>
       <BrandFooter />
     </div>

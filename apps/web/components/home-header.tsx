@@ -100,7 +100,7 @@ export function HomeHeader({
               <>
                 <a href={`${homePath}#brands`}>خانواده بهنوش</a>
                 <a href={`${homePath}#heritage`}>داستان ما</a>
-                <a href={`${homePath}#news`}>اخبار بهنوش</a>
+                <a href="/#malt-story">از جو تا دلستر</a>
                 <a href={`${homePath}#contact`}>ارتباط با ما</a>
               </>
             )}
