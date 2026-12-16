@@ -60,10 +60,29 @@ export function joinCatalog(
       offer,
     ]),
   );
-  return entries.map((entry) => ({
-    ...entry,
-    offer: bySource.get(entry.sourceId),
-  }));
+  const managed = offers.flatMap((offer): CatalogItem[] => {
+    const details = offer.details;
+    if (!details?.active) return [];
+    return [
+      {
+        sourceId: offer.id,
+        name: offer.name,
+        brand: details.brand,
+        category: details.category,
+        flavor: details.flavor,
+        packaging: details.packaging,
+        volume: details.volume_ml,
+        offer,
+      },
+    ];
+  });
+  return [
+    ...managed,
+    ...entries.map((entry) => ({
+      ...entry,
+      offer: bySource.get(entry.sourceId),
+    })),
+  ];
 }
 export function available(item: CatalogItem) {
   return item.offer?.variants.some((v) => v.active && v.available > 0) ?? false;

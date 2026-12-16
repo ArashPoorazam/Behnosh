@@ -16,6 +16,8 @@ Open **http://127.0.0.1:3000** or **http://localhost:3000**. For local HTTP deve
 
 In **Admin → حساب‌های کارکنان**, create staff accounts and grant access to inventory, orders, catalog, or customer support. Staff sign in at **http://127.0.0.1:3000/staff**. Customers open **پشتیبانی** from the storefront, and authorized staff reply from **پشتیبانی مشتریان**. Chat history belongs to the customer's existing browser session.
 
+Staff with catalog access can create products in **محصولات و قیمت → افزودن محصول**, upload a photo, and set package prices. Use **نمایش در فروشگاه** to publish to the all-products catalog. Set the opening stock in **انبار و موجودی** before taking orders.
+
 The script initializes a dedicated `.local/postgres` cluster on port **55432**, builds and starts Go on **8080**, and starts Next on **3000**. Ctrl-C stops the app processes; the local database intentionally persists. Stop it with `pg_ctl -D "$PWD/.local/postgres" stop`. Original assets in `output/` and all original Blender/build files are preserved.
 
 If PostgreSQL is already managed elsewhere, set `DATABASE_URL` in `.env` and run the API/frontend separately instead of `scripts/dev.sh`:

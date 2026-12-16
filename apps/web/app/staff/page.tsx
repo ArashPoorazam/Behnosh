@@ -1,5 +1,6 @@
 import "@/styles/admin.css";
 import { Dashboard } from "@/components/admin/dashboard";
+import { catalogSuggestions } from "@/lib/catalog-suggestions";
 
 export const metadata = {
   title: "فضای کار کارکنان | بهنوش",
@@ -7,5 +8,5 @@ export const metadata = {
 };
 
 export default function StaffPage() {
-  return <Dashboard staffWorkspace />;
+  return <Dashboard staffWorkspace catalogOptions={catalogSuggestions} />;
 }

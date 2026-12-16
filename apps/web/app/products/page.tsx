@@ -5,7 +5,7 @@ import { AllProducts } from "@/components/all-products";
 export const metadata: Metadata = {
   title: "همه محصولات بهنوش | طعم دلخواهت را پیدا کن",
   description:
-    "کشف ۱۰۷ محصول بهنوش؛ جست‌وجو بر اساس طعم، دسته‌بندی، برند و بسته‌بندی، همراه با خرید نمایشی.",
+    "کشف محصولات بهنوش؛ جست‌وجو بر اساس طعم، دسته‌بندی، برند و بسته‌بندی، همراه با خرید نمایشی.",
 };
 
 export default async function ProductsPage({

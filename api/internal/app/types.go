@@ -9,11 +9,12 @@ type Session struct {
 	Staff *StaffProfile `json:"staff,omitempty"`
 }
 type Product struct {
-	ID          string    `json:"id"`
-	Name        string    `json:"name"`
-	Description string    `json:"description"`
-	Asset       string    `json:"asset"`
-	Variants    []Variant `json:"variants"`
+	ID          string          `json:"id"`
+	Name        string          `json:"name"`
+	Description string          `json:"description"`
+	Asset       string          `json:"asset"`
+	Variants    []Variant       `json:"variants"`
+	Details     *ProductDetails `json:"details,omitempty"`
 }
 type Variant struct {
 	Active    bool   `json:"active"`

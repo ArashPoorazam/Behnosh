@@ -15,6 +15,7 @@ import (
 	"io"
 	"log/slog"
 	"net/http"
+	"regexp"
 	"strconv"
 	"time"
 )
@@ -50,6 +51,7 @@ func (a *App) Handler() http.Handler {
 		write(w, 200, map[string]string{"status": "ok"})
 	})
 	m.HandleFunc("GET /api/v1/catalog", a.wrap(false, false, a.catalog))
+	m.HandleFunc("GET /api/v1/catalog/images/{id}", a.wrap(false, false, a.catalogImage))
 	m.HandleFunc("GET /api/v1/session", a.wrap(false, false, a.session))
 	m.HandleFunc("POST /api/v1/login", a.wrap(true, false, a.login))
 	m.HandleFunc("POST /api/v1/logout", a.wrap(true, false, a.logout))
@@ -60,6 +62,9 @@ func (a *App) Handler() http.Handler {
 	m.HandleFunc("GET /api/v1/orders/{id}", a.wrap(true, false, a.order))
 	m.HandleFunc("POST /api/v1/orders/{id}/payments", a.wrap(true, false, a.pay))
 	m.HandleFunc("GET /api/v1/admin/catalog", a.staffRoute("catalog", a.adminCatalog))
+	m.HandleFunc("POST /api/v1/admin/catalog", a.staffRoute("catalog", a.createCatalogProduct))
+	m.HandleFunc("PATCH /api/v1/admin/catalog/{id}", a.staffRoute("catalog", a.updateCatalogProduct))
+	m.HandleFunc("GET /api/v1/admin/catalog/{id}/image", a.staffRoute("catalog", a.catalogImage))
 	m.HandleFunc("GET /api/v1/admin/inventory", a.staffRoute("inventory", a.inventory))
 	m.HandleFunc("POST /api/v1/admin/inventory", a.staffRoute("inventory", a.adjustInventory))
 	m.HandleFunc("GET /api/v1/admin/warehouses", a.staffRoute("inventory", a.warehouses))
@@ -155,6 +160,9 @@ func token(n int) string {
 	return hex.EncodeToString(b)
 }
 func hash(s string) string { v := sha256.Sum256([]byte(s)); return hex.EncodeToString(v[:]) }
+
+var requestUUID = regexp.MustCompile(`^[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$`)
+
 func idKey(s string) error {
 	if len(s) < 8 || len(s) > 100 {
 		return bad("شناسه درخواست معتبر نیست.")

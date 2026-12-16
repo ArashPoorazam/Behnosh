@@ -38,6 +38,23 @@ export interface paths {
     patch?: never;
     trace?: never;
   };
+  "/api/v1/catalog/images/{id}": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** catalog/images/{id} */
+    get: operations["get_catalog_images_id"];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
   "/api/v1/login": {
     parameters: {
       query?: never;
@@ -183,6 +200,41 @@ export interface paths {
     };
     /** admin/catalog */
     get: operations["get_admin_catalog"];
+    put?: never;
+    /** admin/catalog */
+    post: operations["post_admin_catalog"];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/v1/admin/catalog/{id}": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    /** admin/catalog/{id} */
+    patch: operations["patch_admin_catalog_id"];
+    trace?: never;
+  };
+  "/api/v1/admin/catalog/{id}/image": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** admin/catalog/{id}/image */
+    get: operations["get_admin_catalog_id_image"];
     put?: never;
     post?: never;
     delete?: never;
@@ -547,12 +599,64 @@ export interface components {
       available: number;
       active: boolean;
     };
+    ProductDetails: {
+      brand: string;
+      category: string;
+      flavor: string;
+      packaging: string;
+      volume_ml: number;
+      active: boolean;
+    };
     Product: {
       id: string;
       name: string;
       description: string;
       asset: string;
       variants: components["schemas"]["Variant"][];
+      details?: components["schemas"]["ProductDetails"];
+    };
+    CatalogVariantInput: {
+      sku: string;
+      name: string;
+      units: number;
+      /** Format: int64 */
+      price_rial: number;
+    };
+    CatalogProductInput: {
+      name: string;
+      description: string;
+      brand: string;
+      category: string;
+      flavor: string;
+      packaging: string;
+      volume_ml: number;
+      active: boolean;
+    };
+    CatalogProductCreateInput: {
+      name: string;
+      description: string;
+      brand: string;
+      category: string;
+      flavor: string;
+      packaging: string;
+      volume_ml: number;
+      active: boolean;
+      /** Format: uuid */
+      request_key: string;
+      variants: components["schemas"]["CatalogVariantInput"][];
+    };
+    CatalogProductCreateUpload: {
+      product: components["schemas"]["CatalogProductCreateInput"];
+      /** Format: binary */
+      image: string;
+    };
+    CatalogProductUpdateUpload: {
+      product: components["schemas"]["CatalogProductInput"];
+      /** Format: binary */
+      image?: string;
+    };
+    CatalogProductCreated: {
+      id: string;
     };
     CartItem: {
       variant_id: string;
@@ -730,6 +834,39 @@ export interface operations {
         };
         content: {
           "application/json": components["schemas"]["Product"][];
+        };
+      };
+      /** @description Request failed */
+      default: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["Error"];
+        };
+      };
+    };
+  };
+  get_catalog_images_id: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        id: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Success */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "image/jpeg": string;
+          "image/png": string;
+          "image/webp": string;
         };
       };
       /** @description Request failed */
@@ -1029,6 +1166,113 @@ export interface operations {
         };
         content: {
           "application/json": components["schemas"]["Product"][];
+        };
+      };
+      /** @description Request failed */
+      default: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["Error"];
+        };
+      };
+    };
+  };
+  post_admin_catalog: {
+    parameters: {
+      query?: never;
+      header?: {
+        "X-CSRF-Token"?: string;
+        Origin?: string;
+      };
+      path?: never;
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "multipart/form-data": components["schemas"]["CatalogProductCreateUpload"];
+      };
+    };
+    responses: {
+      /** @description Success */
+      201: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["CatalogProductCreated"];
+        };
+      };
+      /** @description Request failed */
+      default: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["Error"];
+        };
+      };
+    };
+  };
+  patch_admin_catalog_id: {
+    parameters: {
+      query?: never;
+      header?: {
+        "X-CSRF-Token"?: string;
+        Origin?: string;
+      };
+      path: {
+        id: string;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "multipart/form-data": components["schemas"]["CatalogProductUpdateUpload"];
+      };
+    };
+    responses: {
+      /** @description Success */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["OK"];
+        };
+      };
+      /** @description Request failed */
+      default: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["Error"];
+        };
+      };
+    };
+  };
+  get_admin_catalog_id_image: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        id: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Success */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "image/jpeg": string;
+          "image/png": string;
+          "image/webp": string;
         };
       };
       /** @description Request failed */

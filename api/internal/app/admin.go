@@ -48,6 +48,10 @@ func (a *App) updateOrder(w http.ResponseWriter, r *http.Request, s *Session) er
 	write(w, 200, o)
 	return nil
 }
+func validVariantPrice(price int64) bool {
+	return price >= 10 && price <= 1000000000 && price%10 == 0
+}
+
 func (a *App) updateVariant(w http.ResponseWriter, r *http.Request, s *Session) error {
 	var body struct {
 		Name   string `json:"name"`
@@ -58,7 +62,7 @@ func (a *App) updateVariant(w http.ResponseWriter, r *http.Request, s *Session) 
 		return err
 	}
 	body.Name = strings.TrimSpace(body.Name)
-	if body.Price < 10 || body.Price > 1000000000 || body.Price%10 != 0 || len(body.Name) < 2 || len(body.Name) > 160 || body.Active == nil {
+	if !validVariantPrice(body.Price) || len(body.Name) < 2 || len(body.Name) > 160 || body.Active == nil {
 		return bad("قیمت (ریال)، نام و وضعیت معتبر وارد کنید.")
 	}
 	id := r.PathValue("id")
@@ -70,10 +74,7 @@ func (a *App) updateVariant(w http.ResponseWriter, r *http.Request, s *Session) 
 		if tag.RowsAffected() == 0 {
 			return notFound
 		}
-		if _, err = tx.Exec(r.Context(), "UPDATE catalog_revision SET revision=revision+1"); err != nil {
-			return err
-		}
-		return auditTx(r, tx, s, "variant.update", id, fmt.Sprintf("name=%s price_rial=%d active=%t", body.Name, body.Price, *body.Active))
+		return recordCatalogChange(r, tx, s, "variant.update", id, fmt.Sprintf("name=%s price_rial=%d active=%t", body.Name, body.Price, *body.Active))
 	})
 	if err != nil {
 		return err

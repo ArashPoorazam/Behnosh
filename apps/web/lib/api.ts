@@ -37,7 +37,7 @@ export const api = createClient<paths>({
 });
 api.use({
   async onRequest({ request }) {
-    if (!request.url.endsWith("/catalog")) {
+    if (request.method !== "GET" || !request.url.endsWith("/api/v1/catalog")) {
       const session = await getSession();
       if (request.method !== "GET")
         request.headers.set("X-CSRF-Token", session.csrf);

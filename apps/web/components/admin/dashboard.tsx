@@ -28,6 +28,7 @@ import {
   type Session,
 } from "@/lib/api";
 import type { components } from "@/lib/api-schema";
+import type { CatalogSuggestions } from "@/lib/catalog-suggestions";
 import { number } from "@/lib/money";
 import { SimpleHeader } from "../simple-header";
 import { InventoryPanel } from "./inventory-panel";
@@ -63,8 +64,10 @@ const pageSize = 20;
 
 export function Dashboard({
   staffWorkspace = false,
+  catalogOptions,
 }: {
   staffWorkspace?: boolean;
+  catalogOptions: CatalogSuggestions;
 }) {
   const [session, updateSession] = useState<Session>();
   const [error, setError] = useState("");
@@ -144,6 +147,7 @@ export function Dashboard({
             key={session.staff?.username}
             session={session}
             staffWorkspace={staffWorkspace}
+            catalogOptions={catalogOptions}
             onAccessChanged={() => void refreshSession(true)}
           />
         ) : session?.staff ? (
@@ -211,10 +215,12 @@ export function Dashboard({
 function Workspace({
   session,
   staffWorkspace,
+  catalogOptions,
   onAccessChanged,
 }: {
   session: Session;
   staffWorkspace: boolean;
+  catalogOptions: CatalogSuggestions;
   onAccessChanged: () => void;
 }) {
   const [tab, setTab] = useState<Tab>("inventory");
@@ -443,7 +449,11 @@ function Workspace({
             <OrdersPanel orders={panel.items} run={run} />
           )}
           {panel?.tab === "catalog" && (
-            <CatalogPanel products={panel.items} run={run} />
+            <CatalogPanel
+              products={panel.items}
+              suggestions={catalogOptions}
+              run={run}
+            />
           )}
           {panel?.tab === "history" && (
             <HistoryPanel movements={panel.movements} audit={panel.items} />

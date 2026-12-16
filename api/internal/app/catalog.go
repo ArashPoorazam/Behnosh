@@ -9,7 +9,16 @@ import (
 )
 
 func (a *App) catalogProducts(ctx context.Context, includeInactive bool) ([]Product, error) {
-	rows, err := a.DB.Query(ctx, `SELECT p.id,p.name,p.description,p.asset,v.id,v.sku,v.name,v.units,v.price_rial,b.on_hand-b.reserved,v.active FROM products p JOIN variants v ON v.product_id=p.id JOIN inventory_balances b ON b.variant_id=v.id AND b.warehouse_id='tehran' WHERE (p.active AND v.active) OR $1 ORDER BY p.id DESC,v.units`, includeInactive)
+	rows, err := a.DB.Query(ctx, `
+		SELECT p.id, p.name, p.description, p.asset, v.id, v.sku, v.name, v.units, v.price_rial,
+			b.on_hand-b.reserved, v.active, m.product_id IS NOT NULL, coalesce(m.brand,''),
+			c.name, coalesce(m.flavor,''), coalesce(m.packaging,''), coalesce(m.volume_ml,0), p.active
+		FROM products p JOIN categories c ON c.id=p.category_id
+		LEFT JOIN managed_products m ON m.product_id=p.id
+		JOIN variants v ON v.product_id=p.id
+		JOIN inventory_balances b ON b.variant_id=v.id AND b.warehouse_id='tehran'
+		WHERE (p.active AND (v.active OR m.product_id IS NOT NULL)) OR $1
+		ORDER BY p.id DESC, v.units, v.id`, includeInactive)
 	if err != nil {
 		return nil, err
 	}
@@ -19,17 +28,25 @@ func (a *App) catalogProducts(ctx context.Context, includeInactive bool) ([]Prod
 	for rows.Next() {
 		var p Product
 		var v Variant
-		if err = rows.Scan(&p.ID, &p.Name, &p.Description, &p.Asset, &v.ID, &v.SKU, &v.Name, &v.Units, &v.Price, &v.Available, &v.Active); err != nil {
+		var managed bool
+		var details ProductDetails
+		if err = rows.Scan(&p.ID, &p.Name, &p.Description, &p.Asset, &v.ID, &v.SKU, &v.Name, &v.Units, &v.Price, &v.Available, &v.Active,
+			&managed, &details.Brand, &details.Category, &details.Flavor, &details.Packaging, &details.Volume, &details.Active); err != nil {
 			return nil, err
 		}
 		i, ok := indices[p.ID]
 		if !ok {
 			i = len(products)
 			indices[p.ID] = i
+			if managed {
+				p.Details = &details
+			}
 			p.Variants = []Variant{}
 			products = append(products, p)
 		}
-		products[i].Variants = append(products[i].Variants, v)
+		if includeInactive || v.Active {
+			products[i].Variants = append(products[i].Variants, v)
+		}
 	}
 	return products, rows.Err()
 }

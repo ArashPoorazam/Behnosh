@@ -74,6 +74,58 @@
         "parameters": []
       }
     },
+    "/api/v1/catalog/images/{id}": {
+      "get": {
+        "operationId": "get_catalog_images_id",
+        "summary": "catalog/images/{id}",
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "image/jpeg": {
+                "schema": {
+                  "type": "string",
+                  "format": "binary"
+                }
+              },
+              "image/png": {
+                "schema": {
+                  "type": "string",
+                  "format": "binary"
+                }
+              },
+              "image/webp": {
+                "schema": {
+                  "type": "string",
+                  "format": "binary"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Request failed",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        },
+        "security": [],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ]
+      }
+    },
     "/api/v1/login": {
       "post": {
         "operationId": "post_login",
@@ -547,6 +599,190 @@
           }
         ],
         "parameters": []
+      },
+      "post": {
+        "operationId": "post_admin_catalog",
+        "summary": "admin/catalog",
+        "responses": {
+          "201": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CatalogProductCreated"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Request failed",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "sessionCookie": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "X-CSRF-Token",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "Origin",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "multipart/form-data": {
+              "schema": {
+                "$ref": "#/components/schemas/CatalogProductCreateUpload"
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/admin/catalog/{id}": {
+      "patch": {
+        "operationId": "patch_admin_catalog_id",
+        "summary": "admin/catalog/{id}",
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OK"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Request failed",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "sessionCookie": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "X-CSRF-Token",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "Origin",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "multipart/form-data": {
+              "schema": {
+                "$ref": "#/components/schemas/CatalogProductUpdateUpload"
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/admin/catalog/{id}/image": {
+      "get": {
+        "operationId": "get_admin_catalog_id_image",
+        "summary": "admin/catalog/{id}/image",
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "image/jpeg": {
+                "schema": {
+                  "type": "string",
+                  "format": "binary"
+                }
+              },
+              "image/png": {
+                "schema": {
+                  "type": "string",
+                  "format": "binary"
+                }
+              },
+              "image/webp": {
+                "schema": {
+                  "type": "string",
+                  "format": "binary"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Request failed",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "sessionCookie": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ]
       }
     },
     "/api/v1/admin/inventory": {
@@ -2127,6 +2363,38 @@
           "active"
         ]
       },
+      "ProductDetails": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "brand": {
+            "type": "string"
+          },
+          "category": {
+            "type": "string"
+          },
+          "flavor": {
+            "type": "string"
+          },
+          "packaging": {
+            "type": "string"
+          },
+          "volume_ml": {
+            "type": "integer"
+          },
+          "active": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "brand",
+          "category",
+          "flavor",
+          "packaging",
+          "volume_ml",
+          "active"
+        ]
+      },
       "Product": {
         "type": "object",
         "additionalProperties": false,
@@ -2148,6 +2416,9 @@
             "items": {
               "$ref": "#/components/schemas/Variant"
             }
+          },
+          "details": {
+            "$ref": "#/components/schemas/ProductDetails"
           }
         },
         "required": [
@@ -2156,6 +2427,169 @@
           "description",
           "asset",
           "variants"
+        ]
+      },
+      "CatalogVariantInput": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "sku": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "units": {
+            "type": "integer"
+          },
+          "price_rial": {
+            "type": "integer",
+            "format": "int64",
+            "minimum": 0
+          }
+        },
+        "required": [
+          "sku",
+          "name",
+          "units",
+          "price_rial"
+        ]
+      },
+      "CatalogProductInput": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "name": {
+            "type": "string"
+          },
+          "description": {
+            "type": "string"
+          },
+          "brand": {
+            "type": "string"
+          },
+          "category": {
+            "type": "string"
+          },
+          "flavor": {
+            "type": "string"
+          },
+          "packaging": {
+            "type": "string"
+          },
+          "volume_ml": {
+            "type": "integer"
+          },
+          "active": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "name",
+          "description",
+          "brand",
+          "category",
+          "flavor",
+          "packaging",
+          "volume_ml",
+          "active"
+        ]
+      },
+      "CatalogProductCreateInput": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "name": {
+            "type": "string"
+          },
+          "description": {
+            "type": "string"
+          },
+          "brand": {
+            "type": "string"
+          },
+          "category": {
+            "type": "string"
+          },
+          "flavor": {
+            "type": "string"
+          },
+          "packaging": {
+            "type": "string"
+          },
+          "volume_ml": {
+            "type": "integer"
+          },
+          "active": {
+            "type": "boolean"
+          },
+          "request_key": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "variants": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/CatalogVariantInput"
+            }
+          }
+        },
+        "required": [
+          "name",
+          "description",
+          "brand",
+          "category",
+          "flavor",
+          "packaging",
+          "volume_ml",
+          "active",
+          "request_key",
+          "variants"
+        ]
+      },
+      "CatalogProductCreateUpload": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "product": {
+            "$ref": "#/components/schemas/CatalogProductCreateInput"
+          },
+          "image": {
+            "type": "string",
+            "format": "binary"
+          }
+        },
+        "required": [
+          "product",
+          "image"
+        ]
+      },
+      "CatalogProductUpdateUpload": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "product": {
+            "$ref": "#/components/schemas/CatalogProductInput"
+          },
+          "image": {
+            "type": "string",
+            "format": "binary"
+          }
+        },
+        "required": [
+          "product"
+        ]
+      },
+      "CatalogProductCreated": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "id": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "id"
         ]
       },
       "CartItem": {

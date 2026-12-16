@@ -123,9 +123,11 @@ export const catalogDisplay: Record<
     notes: "بلوتروپیکال، با حال‌وهوای استوایی",
   },
 };
-export const productPoster = (asset: string) =>
-  asset.startsWith("catalog-")
-    ? `/assets/catalog/${asset.slice(8)}-v1.webp`
-    : asset === "classic"
-      ? "/assets/classic-v1.webp"
-      : posterUrl(asset === "tropical" ? "can-tropical" : asset);
+export function productPoster(asset: string) {
+  if (asset.startsWith("managed-"))
+    return `/api/v1/catalog/images/${encodeURIComponent(asset)}`;
+  if (asset.startsWith("catalog-"))
+    return `/assets/catalog/${asset.slice(8)}-v1.webp`;
+  if (asset === "classic") return "/assets/classic-v1.webp";
+  return posterUrl(asset === "tropical" ? "can-tropical" : asset);
+}

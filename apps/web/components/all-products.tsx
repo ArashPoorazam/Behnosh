@@ -146,7 +146,7 @@ export function AllProducts({
         />
         <div className="shelf-layout">
           <CatalogFiltersPanel
-            entries={entries}
+            entries={items}
             filters={filters}
             expanded={filtersExpanded}
             onToggle={() => setFiltersExpanded((value) => !value)}

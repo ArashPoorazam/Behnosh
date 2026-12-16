@@ -95,6 +95,9 @@ func (a *App) createWarehouse(w http.ResponseWriter, r *http.Request, s *Session
 	}
 	id := token(12)
 	err := a.transact(r.Context(), func(tx pgx.Tx) error {
+		if err := lockWarehouseSetup(r.Context(), tx); err != nil {
+			return err
+		}
 		var exists bool
 		if err := tx.QueryRow(r.Context(), "SELECT EXISTS(SELECT 1 FROM warehouses WHERE name=$1)", body.Name).Scan(&exists); err != nil {
 			return err

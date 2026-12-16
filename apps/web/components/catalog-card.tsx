@@ -4,6 +4,7 @@ import { ChevronDown, Plus, ShoppingBag } from "lucide-react";
 import { flavorColor, type CatalogItem } from "@/lib/all-products";
 import { number, toman } from "@/lib/money";
 import type { Cart } from "@/lib/api";
+import { productPoster } from "@/lib/catalog-display";
 
 export function CatalogCard({
   item,
@@ -39,7 +40,11 @@ export function CatalogCard({
         )}
         <span className="shelf-art-circle" aria-hidden="true" />
         <img
-          src={`/assets/catalog/${item.sourceId}-v1.webp`}
+          src={
+            item.offer?.details
+              ? productPoster(item.offer.asset)
+              : `/assets/catalog/${item.sourceId}-v1.webp`
+          }
           alt={item.name}
           width={480}
           height={600}
@@ -51,6 +56,9 @@ export function CatalogCard({
           {item.packaging} <span>·</span> {number(item.volume)} میلی‌لیتر
         </p>
         <h3>{item.name}</h3>
+        {item.offer?.details && item.offer.description && (
+          <p className="shelf-specs">{item.offer.description}</p>
+        )}
         {variants.length > 1 ? (
           <div className="shelf-select shelf-pack-select">
             <select
@@ -70,7 +78,9 @@ export function CatalogCard({
         ) : (
           <p className="shelf-pack-label">
             {variant
-              ? "تک عددی"
+              ? item.offer?.details
+                ? variant.name
+                : "تک عددی"
               : loading
                 ? "در حال دریافت قیمت…"
                 : "فعلاً قابل سفارش نیست"}

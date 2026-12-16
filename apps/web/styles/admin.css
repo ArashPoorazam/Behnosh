@@ -517,3 +517,108 @@ td small {
     height: min(600px, 77dvh);
   }
 }
+
+.admin-catalog-controls {
+  flex-direction: row;
+  align-items: end;
+  justify-content: space-between;
+}
+
+.admin-catalog-controls label {
+  flex: 1;
+  max-width: 430px;
+}
+
+.admin-catalog-controls > .button {
+  align-self: end;
+  flex: 0 0 auto;
+}
+
+.admin-catalog-product .panel-title {
+  margin-bottom: 10px;
+}
+
+.admin-catalog-product h3 {
+  margin: 0;
+}
+
+.admin-product-status {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.admin-product-status > span {
+  font-size: 0.8rem;
+}
+
+.admin-product-fields {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px;
+}
+
+.admin-product-fields label {
+  display: grid;
+  align-content: start;
+  gap: 6px;
+  min-width: 0;
+  font-size: 0.875rem;
+}
+
+.admin-product-fields .small-button,
+.admin-package-fields > .small-button {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  justify-self: start;
+}
+
+.admin-package-fields,
+.admin-package-fields > fieldset,
+.admin-form textarea {
+  min-width: 0;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+}
+
+.admin-package-fields {
+  display: grid;
+  gap: 12px;
+  margin: 0;
+  padding: 14px;
+}
+
+.admin-package-fields legend {
+  padding-inline: 5px;
+}
+
+.admin-form textarea {
+  resize: vertical;
+  padding: 10px 14px;
+  background: var(--cream);
+  color: var(--ink);
+}
+
+@media (max-width: 550px) {
+  .admin-catalog-controls {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .admin-catalog-controls > .button {
+    align-self: start;
+  }
+
+  .admin-product-fields {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+.admin-product-preview {
+  object-fit: contain;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: white;
+}
