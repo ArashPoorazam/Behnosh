@@ -65,9 +65,12 @@ export function SupportInbox({ refreshKey }: { refreshKey: number }) {
   }
 
   return (
-    <section className="support-inbox" data-thread-open={Boolean(selected)}>
+    <section
+      className="support-inbox"
+      aria-label="گفتگوهای مشتریان"
+      data-thread-open={Boolean(selected)}
+    >
       <div className="support-inbox-list">
-        <h2>گفتگوهای مشتریان</h2>
         <form
           className="support-search"
           onSubmit={(event) => {

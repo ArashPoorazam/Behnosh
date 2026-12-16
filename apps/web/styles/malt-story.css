@@ -1,19 +1,6 @@
 /* Hallmark · v2.0.0 · component · theme: Behnoush · genre: atmospheric · signature: amber splash threading the Delster bottle · brand: Behnoush (spec 2026-12-16) */
 /* Hallmark · pre-emit critique: P4 H5 E4 S5 R4 V4 · weakest: restraint, removed the separate legend in favour of chapter controls */
 /* Hallmark · waive 39b · existing homepage cinema control · the opening film’s circular play target remains large enough for its icon and two lines of Persian text */
-:root {
-  --hops-light: #697537;
-  --hops-mid: #2f462c;
-  --hops-shadow: #0e2419;
-  --malt-shadow: #330b15;
-  --malt-red: #611220;
-  --malt-light: #ad4024;
-  --malt-gold: #ffd18a;
-  --malt-copy: #ffe9da;
-  --malt-rule: #fff3da5c;
-  --malt-ground: #210510ad;
-}
-
 html,
 body {
   overflow-x: clip;
@@ -22,32 +9,17 @@ html:has(#malt-story:target) {
   scroll-behavior: auto;
 }
 .malt-story {
+  --malt-accent: #913e17;
+  --malt-copy: #554234;
+  --malt-rule: #70412754;
+  --malt-ground: #71411542;
   position: relative;
-  color: var(--paper);
-  background: var(--malt-shadow);
+  color: var(--wine);
   scroll-margin-block-start: -24px;
 }
 .malt-stage {
   overflow: clip;
   position: relative;
-  background: radial-gradient(
-    ellipse 66% 94% at 29% 46%,
-    var(--malt-light),
-    var(--malt-red) 53%,
-    var(--malt-shadow)
-  );
-}
-.malt-hops-light {
-  position: absolute;
-  inset: 0;
-  pointer-events: none;
-  opacity: 0;
-  background: radial-gradient(
-    ellipse 66% 94% at 29% 46%,
-    var(--hops-light),
-    var(--hops-mid) 53%,
-    var(--hops-shadow)
-  );
 }
 .malt-layout {
   position: relative;
@@ -263,7 +235,7 @@ html:has(#malt-story:target) {
   height: 3px;
   transform-origin: right;
   transform: scaleX(0);
-  background: var(--malt-gold);
+  background: var(--malt-accent);
   transition: transform 280ms ease-out;
 }
 .malt-index button span {
@@ -275,7 +247,7 @@ html:has(#malt-story:target) {
   transform: scaleX(1);
 }
 .malt-index button:is([aria-current], :hover, :focus-visible) {
-  color: var(--malt-gold);
+  color: var(--malt-accent);
 }
 .malt-index button:disabled {
   opacity: 0.55;
@@ -285,26 +257,10 @@ html:has(#malt-story:target) {
   opacity: 0.8;
 }
 .brand-site .malt-index button:focus-visible {
-  outline: 2px solid var(--paper);
+  outline: 2px solid var(--wine);
   outline-offset: 4px;
 }
 @media (max-width: 820px) and (orientation: portrait), (max-width: 660px) {
-  .malt-stage {
-    background: radial-gradient(
-      ellipse 90% 60% at 46% 28%,
-      var(--malt-light),
-      var(--malt-red) 56%,
-      var(--malt-shadow)
-    );
-  }
-  .malt-hops-light {
-    background: radial-gradient(
-      ellipse 90% 60% at 46% 28%,
-      var(--hops-light),
-      var(--hops-mid) 56%,
-      var(--hops-shadow)
-    );
-  }
   .malt-layout {
     grid-template-columns: minmax(0, 1fr);
     justify-items: center;

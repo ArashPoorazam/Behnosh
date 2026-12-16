@@ -1,6 +1,7 @@
 "use client";
 
 import dynamic from "next/dynamic";
+import { RotateCw } from "lucide-react";
 import {
   useCallback,
   useEffect,
@@ -19,10 +20,14 @@ export function BrandProductStage({
   products,
   product,
   brand,
+  poster,
+  controls = false,
 }: {
   products: BrandProduct[];
   product: BrandProduct;
   brand: string;
+  poster?: string;
+  controls?: boolean;
 }) {
   const [enabled, setEnabled] = useState(false);
   const [ready, setReady] = useState(false);
@@ -68,6 +73,10 @@ export function BrandProductStage({
       e.currentTarget.releasePointerCapture(e.pointerId);
   };
   const live = enabled && ready && !failed;
+  const rotate = (angle: number) => {
+    pose.current.turn += angle;
+    pose.current.invalidate?.();
+  };
   return (
     <div
       className="campaign-product product-stage-3d"
@@ -77,8 +86,12 @@ export function BrandProductStage({
       <div
         className="brand-model-surface"
         tabIndex={live ? 0 : undefined}
-        role="group"
-        aria-label={`${product.label}؛ مدل سه‌بعدی. برای چرخاندن بکشید یا از کلیدهای چپ و راست استفاده کنید.`}
+        role={live ? "group" : undefined}
+        aria-label={
+          live
+            ? `${product.label}؛ مدل سه‌بعدی. برای چرخاندن بکشید یا از کلیدهای چپ و راست استفاده کنید.`
+            : undefined
+        }
         onPointerDown={(e) => {
           if (!live || e.button !== 0) return;
           pointer.current = { id: e.pointerId, x: e.clientX, y: e.clientY };
@@ -105,8 +118,7 @@ export function BrandProductStage({
         onKeyDown={(e) => {
           if (e.key === "ArrowLeft" || e.key === "ArrowRight") {
             e.preventDefault();
-            pose.current.turn += e.key === "ArrowLeft" ? -0.35 : 0.35;
-            pose.current.invalidate?.();
+            rotate(e.key === "ArrowLeft" ? -0.35 : 0.35);
           } else if (e.key === "Home") {
             e.preventDefault();
             pose.current.turn = 0;
@@ -117,8 +129,9 @@ export function BrandProductStage({
       >
         <img
           className="brand-model-poster"
-          src={`/assets/catalog/${product.id}-v1.webp`}
-          alt={`${product.packaging} ${product.volume} میلی‌لیتر`}
+          src={poster ?? `/assets/catalog/${product.id}-v1.webp`}
+          alt={`${product.label}؛ ${product.packaging} ${product.volume} میلی‌لیتر`}
+          fetchPriority={poster ? "high" : undefined}
           draggable={false}
           aria-hidden={live}
         />
@@ -137,6 +150,19 @@ export function BrandProductStage({
           </div>
         )}
       </div>
+      {controls && live && (
+        <button
+          className="brand-model-controls"
+          type="button"
+          aria-label="چرخاندن بطری"
+          onClick={() => rotate(Math.PI / 2)}
+        >
+          <span className="brand-model-control-icon" aria-hidden="true">
+            <RotateCw size={17} />
+          </span>
+          <span aria-hidden="true">۳۶۰ درجه</span>
+        </button>
+      )}
     </div>
   );
 }

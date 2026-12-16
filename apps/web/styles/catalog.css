@@ -10,45 +10,6 @@
 .all-products-page > .home-header {
   position: static;
 }
-.catalog-header-actions {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  margin-inline-start: auto;
-}
-.catalog-header-icon {
-  position: relative;
-  display: grid;
-  place-items: center;
-  width: 44px;
-  height: 44px;
-  padding: 0;
-  border: 0;
-  border-radius: 50%;
-  background: transparent;
-  color: inherit;
-  transition: background 0.2s;
-}
-.catalog-header-icon:hover {
-  background: #71182a0d;
-}
-.catalog-cart-badge {
-  position: absolute;
-  top: 1px;
-  right: 1px;
-  display: grid;
-  place-items: center;
-  min-width: 18px;
-  height: 18px;
-  padding-inline: 4px;
-  border-radius: 99px;
-  background: #b51f38;
-  color: #fff;
-  font-size: 10px;
-  line-height: 1;
-  font-weight: 700;
-  pointer-events: none;
-}
 .shelf-home {
   display: inline-flex;
   flex-shrink: 0;

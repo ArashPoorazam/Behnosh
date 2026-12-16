@@ -11,7 +11,7 @@ import {
   type RefObject,
 } from "react";
 import { Group, MathUtils } from "three";
-import { BrandProductModel } from "./brand-product-model";
+import { BrandAssetModel, BrandProductModel } from "./brand-product-model";
 import type { BrandProduct } from "@/lib/brand-experiences";
 import { advanceProductSpin, createProductSpin } from "@/lib/product-spin";
 
@@ -39,7 +39,7 @@ class Boundary extends Component<
 
 function Scene({ onReady, ...props }: SceneProps & { onReady: () => void }) {
   const root = useRef<Group>(null);
-  const { invalidate, viewport } = useThree();
+  const { gl, invalidate, size, viewport } = useThree();
   const spin = useRef(createProductSpin(props.selected));
   const motion = useRef({
     displayed: props.selected,
@@ -66,12 +66,19 @@ function Scene({ onReady, ...props }: SceneProps & { onReady: () => void }) {
     const m = motion.current;
     const race = props.brand === "synergy";
     const start = props.brand === "start";
-    const fit = Math.min(viewport.height / 4.05, viewport.width / 2.5);
-    // Fully clear the camera frustum before exchanging the visible model.
-    const travel = viewport.width / 2 + fit * 1.7;
-    const exitDuration = race ? 0.16 : 0.24;
-    const enterDuration = race ? 0.24 : 0.48;
-    if (props.reduced) {
+    const vitamin = props.brand === "vitamin-c";
+    const still = props.reduced || vitamin;
+    const fit = Math.min(
+      viewport.height / 4.05,
+      viewport.width / (vitamin ? 4.05 : 2.5),
+    );
+    // Synergy moves the canvas in CSS pixels so the model can cross its original bounds.
+    const travel = race
+      ? size.left + size.width / 2 + fit * 1.2 * viewport.factor
+      : viewport.width / 2 + fit * 1.7;
+    const exitDuration = race ? 0.28 : 0.24;
+    const enterDuration = race ? 0.32 : 0.48;
+    if (still) {
       spin.current = createProductSpin(props.selected);
       m.displayed = props.selected;
       m.phase = "idle";
@@ -119,15 +126,17 @@ function Scene({ onReady, ...props }: SceneProps & { onReady: () => void }) {
       );
     const o = root.current;
     for (const child of o.children) child.visible = child.name === m.displayed;
-    const bob = props.reduced ? 0 : Math.sin(clock.elapsedTime * 0.9) * 0.025;
-    o.position.set(m.x, bob, 0);
+    const bob = still ? 0 : Math.sin(clock.elapsedTime * 0.9) * 0.025;
+    o.position.set(race ? 0 : m.x, bob, 0);
+    if (race) gl.domElement.style.translate = `${m.x}px`;
     o.rotation.set(
       0.06 + props.pose.current.tilt,
-      m.turn,
-      race ? 0.08 : props.brand === "aloe" ? -0.07 : -0.06,
+      m.turn - (vitamin ? 0.07 : 0),
+      vitamin ? 0.21 : race ? 0.08 : props.brand === "aloe" ? -0.07 : -0.06,
     );
     o.scale.setScalar(fit);
-    if (props.active && !props.reduced) invalidate();
+    const settling = Math.abs(m.turn - props.pose.current.turn) > 0.001;
+    if (props.active && !props.reduced && (!vitamin || settling)) invalidate();
   });
   return (
     <group ref={root}>
@@ -137,7 +146,11 @@ function Scene({ onReady, ...props }: SceneProps & { onReady: () => void }) {
           name={product.id}
           visible={product.id === motion.current.displayed}
         >
-          <BrandProductModel id={product.id} />
+          {product.model ? (
+            <BrandAssetModel src={product.model} />
+          ) : (
+            <BrandProductModel id={product.id} />
+          )}
         </group>
       ))}
     </group>
@@ -156,12 +169,23 @@ export default function BrandProductCanvas({
   onError,
   ...props
 }: SceneProps & { onReady: () => void; onError: () => void }) {
+  const vitamin = props.brand === "vitamin-c";
   return (
     <Boundary onError={onError}>
       <Canvas
+        style={
+          props.brand === "synergy"
+            ? { overflow: "visible", pointerEvents: "none" }
+            : undefined
+        }
         frameloop="demand"
         dpr={[1, 1.5]}
-        camera={{ position: [0, 0, 7], fov: 35 }}
+        orthographic={vitamin}
+        camera={
+          vitamin
+            ? { position: [0, 0, 7], zoom: 128 }
+            : { position: [0, 0, 7], fov: 35 }
+        }
         gl={{ alpha: true, antialias: true, powerPreference: "low-power" }}
         onCreated={({ gl }) => {
           gl.domElement.addEventListener("webglcontextlost", onError, {
@@ -169,7 +193,7 @@ export default function BrandProductCanvas({
           });
         }}
       >
-        <ProductStudio />
+        <ProductStudio warm={vitamin} />
         <Suspense fallback={null}>
           <Scene {...props} onReady={onReady} />
         </Suspense>

@@ -1,0 +1,70 @@
+.header-underline {
+  position: relative;
+}
+.header-underline::after {
+  content: "";
+  position: absolute;
+  inset: auto var(--header-underline-inset, 0)
+    var(--header-underline-bottom, 6px);
+  height: 1px;
+  background: currentColor;
+  pointer-events: none;
+  transform: scaleX(0);
+  transform-origin: right;
+  transition: transform 0.25s cubic-bezier(0.28, 0.44, 0.49, 1);
+}
+.header-underline:focus-visible::after {
+  transform: scaleX(1);
+  transform-origin: left;
+}
+@media (hover: hover) {
+  .header-underline:hover::after {
+    transform: scaleX(1);
+    transform-origin: left;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .header-underline::after {
+    transition: none;
+  }
+}
+
+.catalog-header-actions {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-inline-start: auto;
+}
+.catalog-header-icon {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  color: inherit;
+  transition: background 0.2s;
+}
+.catalog-header-icon:hover {
+  background: color-mix(in srgb, currentColor 5%, transparent);
+}
+.catalog-cart-badge {
+  position: absolute;
+  top: 1px;
+  right: 1px;
+  display: grid;
+  place-items: center;
+  min-width: 18px;
+  height: 18px;
+  padding-inline: 4px;
+  border-radius: 99px;
+  background: #b51f38;
+  color: #fff;
+  font-size: 10px;
+  line-height: 1;
+  font-weight: 700;
+  pointer-events: none;
+}

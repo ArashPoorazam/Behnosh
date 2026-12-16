@@ -1,9 +1,12 @@
-/* The story shares a scroll-driven canvas; the footer has its own solid color. */
+/* One scroll-driven background from the cans through the footer. */
 .brand-homepage {
   --home-cream: #fff8ed;
   --home-mint: #dcece2;
   --home-blue: #dce9f2;
-  --home-apricot: #f4e2cf;
+  --home-barley: #fff1cf;
+  --home-hops: #e3efd3;
+  --home-honey: #ffe6bc;
+  --home-apricot: #f8dfcf;
   --home-blush: #f2dfe0;
   --home-background: var(--home-cream);
   background: var(--home-background);
@@ -22,6 +25,9 @@
 }
 .brand-homepage .brand-families {
   color: #294c60;
+}
+.brand-homepage .heritage-year {
+  color: #8d401c20;
 }
 /* Floating controls have no shared painted or interactive header surface. */
 .brand-header {
@@ -85,15 +91,9 @@ header .brand-mark {
   background: #fff;
   box-shadow: 0 3px 16px #35101b12;
 }
-.campaign-brand-home,
 .simple-home {
   display: inline-flex;
   flex-shrink: 0;
-}
-.campaign-brand-home .brand-mark {
-  width: 44px;
-  height: 44px;
-  border-width: 4px;
 }
 .simple-home .brand-mark {
   width: 56px;
@@ -144,10 +144,13 @@ header .brand-mark {
   background: #fff8ed;
 }
 .brand-footer {
-  background: var(--home-blush, #f2dfe0);
+  background: #f2dfe0;
   color: #641b2b;
   position: relative;
   padding: 28px 6% 12px;
+}
+.brand-homepage .brand-footer {
+  background: transparent;
 }
 .brand-footer .brand-footer-grid {
   grid-template-columns: 1fr 1.05fr;

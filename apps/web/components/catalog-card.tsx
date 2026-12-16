@@ -4,7 +4,7 @@ import { ChevronDown, Plus, ShoppingBag } from "lucide-react";
 import { flavorColor, type CatalogItem } from "@/lib/all-products";
 import { number, toman } from "@/lib/money";
 import type { Cart } from "@/lib/api";
-import { productPoster } from "@/lib/catalog-display";
+import { customProductImage } from "@/lib/catalog-display";
 
 export function CatalogCard({
   item,
@@ -28,7 +28,12 @@ export function CatalogCard({
   return (
     <article
       className="shelf-card"
-      style={{ "--flavor": flavorColor(item) } as CSSProperties}
+      style={
+        {
+          "--flavor":
+            item.offer?.details?.background_color ?? flavorColor(item),
+        } as CSSProperties
+      }
       data-source-id={item.sourceId}
     >
       <div className="shelf-card-art">
@@ -41,9 +46,8 @@ export function CatalogCard({
         <span className="shelf-art-circle" aria-hidden="true" />
         <img
           src={
-            item.offer?.details
-              ? productPoster(item.offer.asset)
-              : `/assets/catalog/${item.sourceId}-v1.webp`
+            customProductImage(item.offer) ??
+            `/assets/catalog/${item.sourceId}-v1.webp`
           }
           alt={item.name}
           width={480}

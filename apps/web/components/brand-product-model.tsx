@@ -3,7 +3,16 @@
 import { useEffect, useMemo } from "react";
 import { useLoader, useThree } from "@react-three/fiber";
 import { LatheGeometry, SRGBColorSpace, TextureLoader, Vector2 } from "three";
+import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
+import { MeshoptDecoder } from "three/addons/libs/meshopt_decoder.module.js";
 import models from "@/lib/brand-models.json";
+
+export function BrandAssetModel({ src }: { src: string }) {
+  const { scene } = useLoader(GLTFLoader, src, (loader) => {
+    loader.setMeshoptDecoder(MeshoptDecoder);
+  });
+  return <primitive object={scene} />;
+}
 
 export function BrandProductModel({ id }: { id: string }) {
   const model = models[id as keyof typeof models];
@@ -46,13 +55,7 @@ export function BrandProductModel({ id }: { id: string }) {
   );
   const can = model.kind === "can";
   const radius = model.profile[1];
-  const capColor = can
-    ? "#cbd0d6"
-    : id === "127"
-      ? "#df438a"
-      : id === "143"
-        ? "#d52b20"
-        : "#bec2c8";
+  const capColor = can ? "#cbd0d6" : id === "127" ? "#df438a" : "#bec2c8";
   return (
     <group>
       <mesh geometry={front}>

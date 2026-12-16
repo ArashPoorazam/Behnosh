@@ -4,10 +4,11 @@ import { useEffect, type RefObject } from "react";
 import { gsap } from "gsap";
 
 const chapters = [
-  [".brand-hero", "--home-cream"],
   [".product-universe", "--home-mint"],
   [".brand-families", "--home-blue"],
+  [".malt-story", "--home-barley"],
   [".heritage", "--home-apricot"],
+  [".brand-footer", "--home-blush"],
 ] as const;
 
 export function useHomeBackground(root: RefObject<HTMLDivElement | null>) {
@@ -15,41 +16,57 @@ export function useHomeBackground(root: RefObject<HTMLDivElement | null>) {
     const canvas = root.current;
     if (!canvas) return;
     const styles = getComputedStyle(canvas);
+    const palette = (token: string) => styles.getPropertyValue(token).trim();
+    const cream = palette("--home-cream");
     const sections = chapters.map(([selector, token]) => ({
       element: canvas.querySelector<HTMLElement>(selector)!,
-      color: styles.getPropertyValue(token).trim(),
+      color: palette(token),
     }));
     const motion = matchMedia("(prefers-reduced-motion: reduce)");
     let frame = 0;
     let lastColor = "";
-    let maxScroll = 0;
-    let bounds: { start: number; end: number }[] = [];
+    let bounds: { start: number; end: number; color: string }[] = [];
     const measure = () => {
-      maxScroll = document.documentElement.scrollHeight - innerHeight;
-      bounds = sections.map(({ element }) => {
+      const maxScroll = document.documentElement.scrollHeight - innerHeight;
+      bounds = [];
+      for (const { element, color } of sections) {
         const top = element.getBoundingClientRect().top + scrollY;
-        return {
-          start: Math.max(0, top - innerHeight * 0.9),
+        bounds.push({
+          // A collapsed mobile toolbar can reveal the next section early.
+          start: Math.max(bounds.at(-1)?.end ?? 0, top - innerHeight * 0.9),
           end: Math.min(maxScroll, top - innerHeight * 0.2),
-        };
-      });
+          color,
+        });
+
+        // Match the three poses of the sticky bottle, including on mobile
+        // where the stage's 100svh may differ from the visible window height.
+        if (element.matches(".malt-story[data-motion]")) {
+          const stage = element.querySelector<HTMLElement>(".malt-stage")!;
+          const end = top + element.offsetHeight - stage.offsetHeight;
+          const middle = (top + end) / 2;
+          bounds.push(
+            { start: top, end: middle, color: palette("--home-hops") },
+            { start: middle, end, color: palette("--home-honey") },
+          );
+        }
+      }
       schedule();
     };
 
     const update = () => {
       frame = 0;
-      let color = sections[0].color;
+      let color = cream;
       if (!motion.matches) {
-        for (let i = 1; i < sections.length; i++) {
-          const section = sections[i];
-          const { start, end } = bounds[i];
+        for (const { start, end, color: target } of bounds) {
           if (scrollY <= start) break;
-          const progress = Math.min(
-            1,
-            (scrollY - start) / Math.max(1, end - start),
-          );
+          if (scrollY >= end) {
+            color = target;
+            continue;
+          }
+          const progress = (scrollY - start) / (end - start);
           const eased = progress * progress * (3 - 2 * progress);
-          color = gsap.utils.interpolate(color, section.color, eased);
+          color = gsap.utils.interpolate(color, target, eased);
+          break;
         }
       }
       if (color !== lastColor) {
@@ -62,6 +79,7 @@ export function useHomeBackground(root: RefObject<HTMLDivElement | null>) {
     };
     const observer = new ResizeObserver(measure);
     observer.observe(canvas);
+    for (const { element } of sections) observer.observe(element);
     window.addEventListener("scroll", schedule, { passive: true });
     window.addEventListener("resize", measure);
     motion.addEventListener("change", schedule);

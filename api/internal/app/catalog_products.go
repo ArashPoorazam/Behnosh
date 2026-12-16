@@ -9,6 +9,7 @@ import (
 	"io"
 	"net/http"
 	"regexp"
+	"slices"
 	"strings"
 	"unicode/utf8"
 
@@ -16,32 +17,39 @@ import (
 )
 
 var skuPattern = regexp.MustCompile(`^[A-Z0-9._-]{3,48}$`)
+var catalogColorPattern = regexp.MustCompile(`^#[0-9A-Fa-f]{6}$`)
 
 type ProductDetails struct {
-	Brand     string `json:"brand"`
-	Category  string `json:"category"`
-	Flavor    string `json:"flavor"`
-	Packaging string `json:"packaging"`
-	Volume    int    `json:"volume_ml"`
-	Active    bool   `json:"active"`
+	Brand           string `json:"brand"`
+	Category        string `json:"category"`
+	Flavor          string `json:"flavor"`
+	Packaging       string `json:"packaging"`
+	Volume          int    `json:"volume_ml"`
+	Active          bool   `json:"active"`
+	BackgroundColor string `json:"background_color,omitempty"`
+	HasCustomImage  bool   `json:"has_custom_image,omitempty"`
 }
 
 type catalogProductInput struct {
-	Name        string `json:"name"`
-	Description string `json:"description"`
-	Brand       string `json:"brand"`
-	Category    string `json:"category"`
-	Flavor      string `json:"flavor"`
-	Packaging   string `json:"packaging"`
-	Volume      int    `json:"volume_ml"`
-	Active      *bool  `json:"active"`
+	Name            string  `json:"name"`
+	Description     string  `json:"description"`
+	Brand           string  `json:"brand"`
+	Category        string  `json:"category"`
+	Flavor          string  `json:"flavor"`
+	Packaging       string  `json:"packaging"`
+	Volume          int     `json:"volume_ml"`
+	Active          *bool   `json:"active"`
+	BackgroundColor *string `json:"background_color"`
 }
 
 type catalogVariantInput struct {
-	SKU   string `json:"sku"`
-	Name  string `json:"name"`
-	Units int    `json:"units"`
-	Price int64  `json:"price_rial"`
+	ID         string `json:"id,omitempty"`
+	RequestKey string `json:"request_key,omitempty"`
+	SKU        string `json:"sku"`
+	Name       string `json:"name"`
+	Units      int    `json:"units"`
+	Price      int64  `json:"price_rial"`
+	Active     *bool  `json:"active,omitempty"`
 }
 
 func validCatalogText(value string, min, max int) bool {
@@ -61,6 +69,31 @@ func (input *catalogProductInput) validate() error {
 		!validCatalogText(input.Flavor, 0, 80) || !validCatalogText(input.Packaging, 1, 80) ||
 		input.Volume < 1 || input.Volume > 100000 || input.Active == nil {
 		return bad("نام، برند، دسته‌بندی، بسته‌بندی و حجم محصول را بررسی کنید.")
+	}
+	if input.BackgroundColor != nil && *input.BackgroundColor != "" && !catalogColorPattern.MatchString(*input.BackgroundColor) {
+		return bad("رنگ پس‌زمینه معتبر نیست.")
+	}
+	return nil
+}
+
+func validateCatalogVariants(variants []catalogVariantInput, creating bool) error {
+	seen := map[string]bool{}
+	for i := range variants {
+		v := &variants[i]
+		v.SKU = strings.ToUpper(strings.TrimSpace(v.SKU))
+		v.Name = strings.TrimSpace(v.Name)
+		if !skuPattern.MatchString(v.SKU) || !validCatalogText(v.Name, 2, 80) ||
+			v.Units < 1 || v.Units > 2147483647 || !validVariantPrice(v.Price) || seen[v.SKU] {
+			return bad("نام، کد یکتای بسته، تعداد و قیمت هر بسته را بررسی کنید.")
+		}
+		if creating {
+			if v.ID != "" || v.RequestKey != "" {
+				return bad("شناسه بسته معتبر نیست.")
+			}
+		} else if (v.ID == "") == (v.RequestKey == "") || (v.ID == "" && !requestUUID.MatchString(v.RequestKey)) || v.Active == nil {
+			return bad("شناسه یا وضعیت بسته معتبر نیست.")
+		}
+		seen[v.SKU] = true
 	}
 	return nil
 }
@@ -111,19 +144,11 @@ func (a *App) createCatalogProduct(w http.ResponseWriter, r *http.Request, s *Se
 	if err := input.validate(); err != nil {
 		return err
 	}
-	if image == nil || !requestUUID.MatchString(input.RequestKey) || len(input.Variants) < 1 || len(input.Variants) > 8 {
-		return bad("یک تصویر و یک تا هشت بسته برای محصول وارد کنید.")
+	if image == nil || !requestUUID.MatchString(input.RequestKey) || len(input.Variants) == 0 {
+		return bad("یک تصویر و دست‌کم یک بسته برای محصول وارد کنید.")
 	}
-	seen := map[string]bool{}
-	for i := range input.Variants {
-		v := &input.Variants[i]
-		v.SKU = strings.ToUpper(strings.TrimSpace(v.SKU))
-		v.Name = strings.TrimSpace(v.Name)
-		if !skuPattern.MatchString(v.SKU) || !validCatalogText(v.Name, 2, 80) || v.Units < 1 || v.Units > 24 ||
-			!validVariantPrice(v.Price) || seen[v.SKU] {
-			return bad("نام، کد یکتای بسته، تعداد و قیمت هر بسته را بررسی کنید.")
-		}
-		seen[v.SKU] = true
+	if err := validateCatalogVariants(input.Variants, true); err != nil {
+		return err
 	}
 
 	id := "managed-" + input.RequestKey
@@ -146,23 +171,12 @@ func (a *App) createCatalogProduct(w http.ResponseWriter, r *http.Request, s *Se
 			return err
 		}
 		if _, err := tx.Exec(ctx, `
-			INSERT INTO managed_products(product_id,brand,flavor,packaging,volume_ml,image)
-			VALUES($1,$2,$3,$4,$5,$6)`, id, input.Brand, input.Flavor, input.Packaging, input.Volume, image); err != nil {
+			INSERT INTO managed_products(product_id,brand,flavor,packaging,volume_ml,image,background_color)
+			VALUES($1,$2,$3,$4,$5,$6,nullif($7,''))`, id, input.Brand, input.Flavor, input.Packaging, input.Volume, image, input.BackgroundColor); err != nil {
 			return err
 		}
 		for _, variant := range input.Variants {
-			variantID := token(16)
-			result, err := tx.Exec(ctx, `
-				INSERT INTO variants(id,product_id,sku,name,units,price_rial)
-				VALUES($1,$2,$3,$4,$5,$6) ON CONFLICT(sku) DO NOTHING`,
-				variantID, id, variant.SKU, variant.Name, variant.Units, variant.Price)
-			if err != nil {
-				return err
-			}
-			if result.RowsAffected() == 0 {
-				return conflict("کد بسته قبلاً ثبت شده است: " + variant.SKU)
-			}
-			if _, err := tx.Exec(ctx, "INSERT INTO inventory_balances(warehouse_id,variant_id) SELECT id,$1 FROM warehouses", variantID); err != nil {
+			if err := insertCatalogVariant(ctx, tx, id, token(16), variant); err != nil {
 				return err
 			}
 		}
@@ -175,8 +189,51 @@ func (a *App) createCatalogProduct(w http.ResponseWriter, r *http.Request, s *Se
 	return nil
 }
 
+func insertCatalogVariant(ctx context.Context, tx pgx.Tx, productID, variantID string, v catalogVariantInput) error {
+	active := v.Active == nil || *v.Active
+	result, err := tx.Exec(ctx, `
+		INSERT INTO variants(id,product_id,sku,name,units,price_rial,active)
+		VALUES($1,$2,$3,$4,$5,$6,$7) ON CONFLICT DO NOTHING`,
+		variantID, productID, v.SKU, v.Name, v.Units, v.Price, active)
+	if err != nil {
+		return err
+	}
+	if result.RowsAffected() == 0 {
+		if v.RequestKey != "" {
+			// A repeated save after a lost response must reuse the same offer.
+			var alreadyAdded bool
+			err := tx.QueryRow(ctx, `
+				SELECT EXISTS(SELECT 1 FROM variants WHERE id=$1 AND product_id=$2 AND sku=$3 AND units=$4)`,
+				variantID, productID, v.SKU, v.Units).Scan(&alreadyAdded)
+			if err != nil {
+				return err
+			}
+			if alreadyAdded {
+				return updateCatalogVariant(ctx, tx, productID, variantID, v)
+			}
+		}
+		return conflict("کد بسته قبلاً ثبت شده است: " + v.SKU)
+	}
+	_, err = tx.Exec(ctx, "INSERT INTO inventory_balances(warehouse_id,variant_id) SELECT id,$1 FROM warehouses", variantID)
+	return err
+}
+
+func updateCatalogVariant(ctx context.Context, tx pgx.Tx, productID, variantID string, v catalogVariantInput) error {
+	tag, err := tx.Exec(ctx, `
+		UPDATE variants SET name=$4,price_rial=$5,active=$6
+		WHERE id=$1 AND product_id=$2 AND sku=$3 AND units=$7`,
+		variantID, productID, v.SKU, v.Name, v.Price, *v.Active, v.Units)
+	if err == nil && tag.RowsAffected() == 0 {
+		return conflict("بسته تغییر کرده یا به این محصول تعلق ندارد. اطلاعات را تازه کنید.")
+	}
+	return err
+}
+
 func (a *App) updateCatalogProduct(w http.ResponseWriter, r *http.Request, s *Session) error {
-	var input catalogProductInput
+	var input struct {
+		catalogProductInput
+		Variants []catalogVariantInput `json:"variants"`
+	}
 	image, err := decodeCatalogProduct(w, r, &input)
 	if err != nil {
 		return err
@@ -184,24 +241,61 @@ func (a *App) updateCatalogProduct(w http.ResponseWriter, r *http.Request, s *Se
 	if err := input.validate(); err != nil {
 		return err
 	}
+	if err := validateCatalogVariants(input.Variants, false); err != nil {
+		return err
+	}
 	id, ctx := r.PathValue("id"), r.Context()
 	err = a.transact(ctx, func(tx pgx.Tx) error {
-		var managedID string
-		if err := tx.QueryRow(ctx, "SELECT product_id FROM managed_products WHERE product_id=$1 FOR UPDATE", id).Scan(&managedID); err != nil {
+		if slices.ContainsFunc(input.Variants, func(v catalogVariantInput) bool { return v.ID == "" }) {
+			if err := lockWarehouseSetup(ctx, tx); err != nil {
+				return err
+			}
+		}
+		var exists bool
+		if err := tx.QueryRow(ctx, "SELECT EXISTS(SELECT 1 FROM products WHERE id=$1)", id).Scan(&exists); err != nil {
 			return err
+		}
+		if !exists {
+			return notFound
+		}
+		for _, variant := range input.Variants {
+			variantID := variant.ID
+			action := "variant.update"
+			var err error
+			if variantID == "" {
+				variantID = "pack-" + variant.RequestKey
+				action = "variant.create"
+				err = insertCatalogVariant(ctx, tx, id, variantID, variant)
+			} else {
+				err = updateCatalogVariant(ctx, tx, id, variantID, variant)
+			}
+			if err != nil {
+				return err
+			}
+			detail := fmt.Sprintf("name=%s price_rial=%d active=%t", variant.Name, variant.Price, *variant.Active)
+			if err := auditTx(r, tx, s, action, variantID, detail); err != nil {
+				return err
+			}
 		}
 		category, err := catalogCategory(ctx, tx, input.Category)
 		if err != nil {
 			return err
 		}
 		if _, err := tx.Exec(ctx, `
-			UPDATE products SET category_id=$2, name=$3, description=$4, active=$5 WHERE id=$1`,
+			UPDATE products SET category_id=$2, name=$3, description=$4, active=$5,
+				asset=coalesce(nullif(asset,''), (SELECT 'catalog-'||source_product_id FROM product_sources WHERE product_id=$1), '')
+			WHERE id=$1`,
 			id, category, input.Name, input.Description, *input.Active); err != nil {
 			return err
 		}
 		if _, err := tx.Exec(ctx, `
-			UPDATE managed_products SET brand=$2, flavor=$3, packaging=$4, volume_ml=$5,
-				image=coalesce($6,image) WHERE product_id=$1`, id, input.Brand, input.Flavor, input.Packaging, input.Volume, image); err != nil {
+			INSERT INTO managed_products(product_id,brand,flavor,packaging,volume_ml,image,background_color)
+			VALUES($1,$2,$3,$4,$5,$6,nullif($7,''))
+			ON CONFLICT(product_id) DO UPDATE SET brand=excluded.brand, flavor=excluded.flavor,
+				packaging=excluded.packaging, volume_ml=excluded.volume_ml,
+				image=coalesce(excluded.image,managed_products.image),
+				background_color=CASE WHEN $7 IS NULL THEN managed_products.background_color ELSE excluded.background_color END`,
+			id, input.Brand, input.Flavor, input.Packaging, input.Volume, image, input.BackgroundColor); err != nil {
 			return err
 		}
 		return recordCatalogChange(r, tx, s, "product.update", id, input.Name)
@@ -224,7 +318,7 @@ func (a *App) catalogImage(w http.ResponseWriter, r *http.Request, s *Session) e
 	var image []byte
 	err := a.DB.QueryRow(r.Context(), `
 		SELECT m.image FROM managed_products m JOIN products p ON p.id=m.product_id
-		WHERE p.id=$1 AND (p.active OR $2)`, r.PathValue("id"), s != nil).Scan(&image)
+		WHERE p.id=$1 AND m.image IS NOT NULL AND (p.active OR p.id NOT LIKE 'managed-%' OR $2)`, r.PathValue("id"), s != nil).Scan(&image)
 	if errors.Is(err, pgx.ErrNoRows) {
 		return notFound
 	}

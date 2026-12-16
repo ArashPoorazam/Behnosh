@@ -1,0 +1,577 @@
+.vitamin-page {
+  --campaign-ink: #35160f;
+  --campaign-line: #5a281d40;
+  --vitamin-red: #ac1c1c;
+  --vitamin-paper: #fff8e9;
+  --campaign-accent: var(--vitamin-red);
+  --campaign-header-surface: var(--vitamin-paper);
+  background: var(--vitamin-paper);
+  color: var(--campaign-ink);
+}
+.vitamin-frame {
+  width: min(100% - clamp(24px, 8vw, 128px), 1540px);
+  min-height: 100svh;
+  display: flex;
+  flex-direction: column;
+  margin-inline: auto;
+}
+.vitamin-frame main {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+}
+.vitamin-hero {
+  --hero-edge: clamp(30px, 5vw, 83px);
+  --art-width: 61%;
+  position: relative;
+  isolation: isolate;
+  flex: 1 0 auto;
+  display: grid;
+  grid-template: "lead ." auto "buy ." auto / calc(100% - var(--art-width)) var(
+      --art-width
+    );
+  align-content: center;
+  overflow: clip;
+  border-radius: clamp(19px, 2.35vw, 36px);
+  background:
+    radial-gradient(ellipse at 29% 42%, #ffe56a 0, transparent 53%),
+    linear-gradient(115deg, #ffae21 1%, #ffc42c 35%, #ffd83d 65%, #ffe46d 100%);
+}
+.vitamin-hero::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: url("/assets/vitamin-c/grain-v1.webp");
+  mix-blend-mode: multiply;
+  opacity: 0.14;
+}
+.vitamin-lead,
+.vitamin-buy {
+  position: relative;
+  z-index: 3;
+  margin-inline-start: var(--hero-edge);
+}
+.vitamin-lead {
+  grid-area: lead;
+  align-self: end;
+  padding-top: 24px;
+}
+.vitamin-kicker {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  margin: 0 0 12px;
+  color: #752214;
+  font-weight: 700;
+  font-size: 15px;
+}
+.vitamin-kicker span {
+  width: 9px;
+  height: 9px;
+  background: var(--vitamin-red);
+  border-radius: 50%;
+}
+.vitamin-lead h1 {
+  margin: 0 0 13px;
+  font-size: clamp(65px, min(7vw, 13svh), 114px);
+  font-weight: 900;
+  line-height: 1.01;
+}
+.vitamin-lead h1 span {
+  display: block;
+  color: var(--vitamin-red);
+}
+.vitamin-intro {
+  max-width: 330px;
+  margin: 0;
+  font-size: clamp(16px, 1.34vw, 20px);
+  font-weight: 500;
+  line-height: 1.65;
+}
+.vitamin-buy {
+  grid-area: buy;
+  align-self: start;
+  padding-block: clamp(14px, 2.6svh, 26px) 25px;
+  max-width: 385px;
+}
+.vitamin-buy .brand-purchase {
+  padding-top: 14px;
+}
+.vitamin-buy .purchase-placeholder {
+  min-height: 170px;
+}
+.vitamin-buy .brand-pack-options,
+.vitamin-buy .brand-price {
+  margin-bottom: 12px;
+}
+.vitamin-buy .brand-pack-options legend {
+  margin-bottom: 5px;
+}
+.vitamin-buy .brand-pack-options label {
+  padding: 6px 12px;
+  border-radius: 24px;
+}
+.vitamin-buy .brand-pack-options .is-selected {
+  background: #fff5cd76;
+}
+.vitamin-buy .brand-price strong {
+  font-size: clamp(23px, 2.1vw, 32px);
+}
+.vitamin-buy .brand-quantity {
+  border-radius: 28px;
+  background: #fff5cd76;
+}
+.vitamin-buy .brand-add {
+  border-radius: 28px;
+  min-height: 46px;
+  background: var(--vitamin-red);
+  color: #fff8e9;
+}
+.vitamin-buy .brand-add:hover:not(:disabled) {
+  background: #861c16;
+}
+.vitamin-buy .brand-purchase-note {
+  min-height: 20px;
+  margin-top: 5px;
+}
+.vitamin-buy .brand-purchase-note small {
+  color: #64301c;
+  opacity: 1;
+}
+.vitamin-art {
+  position: absolute;
+  inset: 0 auto 0 0;
+  width: var(--art-width);
+  min-width: 0;
+  min-height: 0;
+  direction: ltr;
+  container-type: size;
+  isolation: isolate;
+}
+.vitamin-rings,
+.vitamin-emblem {
+  position: absolute;
+  top: 50%;
+  left: 48%;
+  width: min(84%, 84cqh, 650px);
+  aspect-ratio: 1;
+  translate: -50% -50%;
+  pointer-events: none;
+}
+.vitamin-rings {
+  border: 1px solid #a93c2246;
+  border-radius: 50%;
+}
+.vitamin-rings::before,
+.vitamin-rings::after {
+  content: "";
+  position: absolute;
+  inset: -4cqh;
+  border: 1px solid #a93c2229;
+  border-radius: 50%;
+}
+.vitamin-rings::after {
+  inset: -8cqh;
+}
+.vitamin-emblem {
+  width: min(71%, 73cqh, 548px);
+  border-radius: 50%;
+  rotate: -13deg;
+  background: conic-gradient(
+    from 120deg,
+    #c82b1d 0%,
+    #e64120 73%,
+    #ef5c22 83%,
+    transparent 83%
+  );
+  mask-image: radial-gradient(
+    circle closest-side,
+    transparent 61%,
+    #000 61.5% 98.5%,
+    transparent 99%
+  );
+}
+.vitamin-latin {
+  position: absolute;
+  z-index: 1;
+  top: 9%;
+  left: 7%;
+  display: flex;
+  gap: 0.28em;
+  align-items: center;
+  color: #541d10;
+  font:
+    900 clamp(18px, 3.8cqw, 34px) / 1 Arial,
+    sans-serif;
+  letter-spacing: -0.045em;
+}
+.vitamin-latin span {
+  color: var(--vitamin-red);
+}
+.vitamin-shadow {
+  position: absolute;
+  width: min(39%, 39cqh);
+  height: 8%;
+  top: 88%;
+  left: 55%;
+  translate: -50% -50%;
+  rotate: -8deg;
+  border-radius: 50%;
+  background: radial-gradient(
+    ellipse at center,
+    #5e150981,
+    #a23d124a 46%,
+    transparent 70%
+  );
+  filter: blur(9px);
+  pointer-events: none;
+}
+.vitamin-art .campaign-product {
+  inset: 1% 3% 3% 0;
+}
+.vitamin-art .brand-model-surface {
+  cursor: default;
+}
+.vitamin-art [data-ready="true"] .brand-model-surface {
+  cursor: grab;
+}
+.vitamin-art [data-ready="true"] .brand-model-surface:active {
+  cursor: grabbing;
+}
+.vitamin-art .brand-model-poster {
+  rotate: -12deg;
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  pointer-events: none;
+  transition: opacity 0.3s ease;
+  filter: none;
+}
+.vitamin-art .brand-model-controls {
+  position: absolute;
+  z-index: 1;
+  inset: auto auto 2% 7%;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 2px 2px 2px 12px;
+  border: 1px solid #7f331f54;
+  border-radius: 30px;
+  background: #ffdf57;
+  color: #541d10;
+  font-size: 13px;
+  font-weight: 700;
+  direction: rtl;
+}
+.vitamin-art .brand-model-control-icon {
+  display: grid;
+  place-items: center;
+  min-height: 42px;
+  width: 42px;
+  border: 0;
+  border-radius: 50%;
+  background: #692015;
+  color: #fff4d8;
+}
+.vitamin-art .brand-model-controls:hover .brand-model-control-icon {
+  background: var(--vitamin-red);
+}
+.vitamin-facts {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  margin: 0;
+  padding-block: clamp(8px, 2svh, 22px)
+    max(clamp(8px, 2svh, 22px), env(safe-area-inset-bottom));
+}
+.vitamin-facts > div {
+  padding-inline: 5px;
+  text-align: center;
+}
+.vitamin-facts > div + div {
+  border-inline-start: 1px solid var(--campaign-line);
+}
+.vitamin-facts dt {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 6px;
+  margin-block-end: 2px;
+  color: #73261b;
+  font-size: 14px;
+  font-weight: 700;
+}
+.vitamin-facts dt svg {
+  width: 17px;
+  height: 17px;
+  stroke-width: 1.8;
+}
+.vitamin-facts dd {
+  margin: 0;
+  font-size: clamp(17px, 2.05vw, 30px);
+  font-weight: 900;
+  line-height: 1.25;
+}
+.vitamin-facts bdi {
+  white-space: nowrap;
+}
+@media (max-width: 900px) {
+  .vitamin-hero {
+    --hero-edge: clamp(18px, 4vw, 42px);
+    --art-width: 55%;
+  }
+  .vitamin-lead h1 {
+    font-size: clamp(54px, 7.7vw, 72px);
+  }
+}
+@media (max-width: 820px) {
+  .vitamin-hero {
+    --hero-edge: clamp(14px, 5vw, 29px);
+    grid-template: "lead" auto "art" minmax(155px, 1fr) "buy" auto / minmax(
+        0,
+        1fr
+      );
+    align-content: stretch;
+    background:
+      radial-gradient(ellipse at 40% 48%, #ffe45c, transparent 51%),
+      linear-gradient(153deg, #ffe46d, #ffcf39 56%, #ffad21);
+  }
+  .vitamin-lead,
+  .vitamin-buy {
+    margin-inline: var(--hero-edge);
+  }
+  .vitamin-lead {
+    padding-top: clamp(14px, 2.5svh, 24px);
+  }
+  .vitamin-kicker {
+    margin-bottom: 5px;
+    font-size: 13px;
+  }
+  .vitamin-kicker span {
+    width: 8px;
+    height: 8px;
+  }
+  .vitamin-lead h1 {
+    margin-bottom: 5px;
+    font-size: clamp(42px, 11vw, 58px);
+    line-height: 1.14;
+  }
+  .vitamin-lead h1 span {
+    display: inline;
+  }
+  .vitamin-intro {
+    max-width: 410px;
+    font-size: 15px;
+    line-height: 1.55;
+  }
+  .vitamin-rings,
+  .vitamin-emblem {
+    left: 50%;
+  }
+  .vitamin-art {
+    position: relative;
+    grid-area: art;
+    inset: 0;
+    width: auto;
+  }
+  .vitamin-latin {
+    left: var(--hero-edge);
+    top: 15%;
+    font-size: clamp(14px, 3.8cqw, 22px);
+  }
+  .vitamin-art .campaign-product {
+    inset: 1% 1% 3%;
+  }
+  .vitamin-art .brand-model-controls {
+    bottom: 3%;
+    left: var(--hero-edge);
+    font-size: 11px;
+  }
+  .vitamin-buy {
+    max-width: none;
+    padding-block: 0 12px;
+  }
+  .vitamin-facts dt {
+    gap: 4px;
+    font-size: 12px;
+  }
+  .vitamin-facts dt svg {
+    width: 13px;
+    height: 13px;
+  }
+  .vitamin-facts dd {
+    font-size: clamp(15px, 4vw, 22px);
+  }
+}
+@media (max-width: 820px), (max-height: 530px) {
+  .vitamin-buy .brand-purchase[data-source] {
+    display: grid;
+    grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr);
+    column-gap: 12px;
+  }
+  .vitamin-buy .brand-pack-options {
+    min-width: 0;
+  }
+  .vitamin-buy .brand-pack-options label {
+    font-size: 13px;
+    padding-inline: 8px;
+  }
+  .vitamin-buy .brand-price {
+    flex-direction: column;
+    align-items: end;
+    justify-content: center;
+    gap: 0;
+    text-align: left;
+  }
+  .vitamin-buy .brand-buy-row,
+  .vitamin-buy .brand-purchase-note,
+  .vitamin-buy .brand-purchase-error {
+    grid-column: 1 / -1;
+  }
+}
+@media (max-height: 660px) {
+  .vitamin-buy .brand-purchase {
+    padding-top: 7px;
+  }
+  .vitamin-buy .brand-pack-options,
+  .vitamin-buy .brand-price {
+    margin-bottom: 7px;
+  }
+  .vitamin-buy .brand-pack-options legend {
+    margin-bottom: 3px;
+  }
+  .vitamin-buy .brand-pack-options label {
+    padding-block: 4px;
+  }
+  .vitamin-buy .brand-add,
+  .vitamin-buy .brand-quantity button {
+    min-height: 42px;
+    height: 42px;
+  }
+}
+@media (max-width: 380px) {
+  .vitamin-facts dt {
+    line-height: 1.35;
+  }
+  .vitamin-facts dt svg {
+    display: none;
+  }
+  .vitamin-facts dd {
+    font-size: clamp(13px, 3.9vw, 15px);
+  }
+}
+@media (max-width: 820px) and (max-height: 620px) {
+  .vitamin-kicker {
+    display: none;
+  }
+}
+@media (min-width: 821px) and (max-height: 650px) {
+  .vitamin-lead {
+    padding-top: 15px;
+  }
+  .vitamin-lead h1 {
+    font-size: clamp(42px, min(6vw, 11svh), 68px);
+  }
+  .vitamin-lead h1 span {
+    display: inline;
+  }
+  .vitamin-buy {
+    padding-block: 10px 12px;
+  }
+}
+@media (max-height: 530px) {
+  .vitamin-kicker {
+    display: none;
+  }
+  .vitamin-lead h1 {
+    margin-bottom: 5px;
+  }
+  .vitamin-intro {
+    font-size: 14px;
+    line-height: 1.45;
+  }
+  .vitamin-facts dt,
+  .vitamin-facts dd {
+    font-size: 13px;
+  }
+}
+@media (max-width: 820px) and (max-height: 510px) and (orientation: landscape) {
+  .vitamin-hero {
+    --hero-edge: clamp(12px, 2.5vw, 22px);
+    --art-width: 45%;
+    grid-template: "lead ." auto "buy ." auto / 55% 45%;
+    align-content: center;
+  }
+  .vitamin-art {
+    position: absolute;
+    grid-area: auto;
+    inset: 0 auto 0 0;
+    width: var(--art-width);
+  }
+  .vitamin-lead {
+    padding-top: 8px;
+  }
+  .vitamin-lead h1 {
+    font-size: clamp(30px, 9.5svh, 44px);
+  }
+  .vitamin-buy {
+    padding-block: 6px 8px;
+  }
+  .vitamin-buy .brand-purchase {
+    padding-top: 5px;
+  }
+  .vitamin-buy .brand-pack-options label {
+    font-size: 12px;
+  }
+  .vitamin-buy .brand-pack-options legend {
+    line-height: 1.35;
+  }
+  .vitamin-buy .purchase-placeholder {
+    min-height: 112px;
+  }
+  .vitamin-art .brand-model-controls {
+    left: 8%;
+  }
+  .vitamin-facts {
+    padding-block: 5px;
+  }
+}
+@media (max-height: 360px) and (orientation: landscape) {
+  .vitamin-lead {
+    padding-top: 5px;
+  }
+  .vitamin-intro {
+    font-size: 13px;
+    line-height: 1.35;
+  }
+  .vitamin-buy {
+    padding-block: 3px 4px;
+  }
+  .vitamin-buy .brand-pack-options,
+  .vitamin-buy .brand-price {
+    margin-bottom: 5px;
+  }
+  .vitamin-buy .brand-pack-options label {
+    gap: 5px;
+    padding-inline: 5px;
+    line-height: 1.25;
+  }
+  .vitamin-buy .brand-purchase-note {
+    min-height: 17px;
+    margin-top: 3px;
+  }
+  .vitamin-facts {
+    padding-block: 3px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .vitamin-art .brand-model-poster,
+  .vitamin-buy .brand-add {
+    transition: none;
+  }
+  .vitamin-buy .brand-add:hover {
+    transform: none;
+  }
+}

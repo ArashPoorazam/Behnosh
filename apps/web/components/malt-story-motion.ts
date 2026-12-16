@@ -36,9 +36,6 @@ export function animateMaltStory(
     });
   }
 
-  scene
-    .to(select(".malt-hops-light"), { opacity: 1 }, 0)
-    .to(select(".malt-hops-light"), { opacity: 0 }, 1);
   orbit(".malt-bottle", [0, 0, 18, 0.96], [1, -2, -15, 0.88], [0, 0, 9, 1.04]);
   orbit(
     ".malt-barley",

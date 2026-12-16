@@ -55,42 +55,10 @@
   overflow: hidden;
   text-decoration: none;
 }
-.home-header nav a::after,
-.home-header .brand-shop::after {
-  content: "";
-  position: absolute;
-  bottom: 6px;
-  left: 0;
-  width: 100%;
-  height: 1px;
-  background: currentColor;
-  pointer-events: none;
-  transform: scaleX(0);
-  transform-origin: right;
-  transition: transform 0.25s cubic-bezier(0.28, 0.44, 0.49, 1);
-}
 .home-header nav a:hover,
 .home-header .brand-shop:hover {
   border: 0;
   text-decoration: none;
-}
-.home-header nav a:focus-visible::after,
-.home-header .brand-shop:focus-visible::after {
-  transform: scaleX(1);
-  transform-origin: left;
-}
-@media (hover: hover) {
-  .home-header nav a:hover::after,
-  .home-header .brand-shop:hover::after {
-    transform: scaleX(1);
-    transform-origin: left;
-  }
-}
-@media (prefers-reduced-motion: reduce) {
-  .home-header nav a::after,
-  .home-header .brand-shop::after {
-    transition: none;
-  }
 }
 .home-reel {
   position: relative;

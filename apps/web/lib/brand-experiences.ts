@@ -3,6 +3,7 @@ export type BrandProduct = {
   label: string;
   volume: string;
   packaging: string;
+  model?: string;
 };
 
 export type BrandExperience = {
@@ -43,7 +44,13 @@ export const brandExperiences: Record<string, BrandExperience> = {
     latin: "VITAMIN C",
     detail: "حاوی ویتامین C · نوشیدنی گازدار",
     products: [
-      { id: "143", label: "ویتامین سی", volume: "۲۴۰", packaging: "شیشه‌ای" },
+      {
+        id: "143",
+        label: "ویتامین سی",
+        volume: "۲۴۰",
+        packaging: "بطری شیشه‌ای",
+        model: "/assets/vitamin-c/bottle-v1.glb",
+      },
     ],
   },
   synergy: {

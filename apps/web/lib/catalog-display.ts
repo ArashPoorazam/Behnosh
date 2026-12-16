@@ -1,4 +1,5 @@
 import { posterUrl } from "./showcase";
+import type { Product } from "./api";
 export const catalogDisplay: Record<
   string,
   {
@@ -130,4 +131,15 @@ export function productPoster(asset: string) {
     return `/assets/catalog/${asset.slice(8)}-v1.webp`;
   if (asset === "classic") return "/assets/classic-v1.webp";
   return posterUrl(asset === "tropical" ? "can-tropical" : asset);
+}
+
+export function customProductImage(
+  product: Product | undefined,
+  staff = false,
+) {
+  if (!product?.details?.has_custom_image) return;
+  const id = encodeURIComponent(product.id);
+  return staff
+    ? `/api/v1/admin/catalog/${id}/image`
+    : `/api/v1/catalog/images/${id}`;
 }

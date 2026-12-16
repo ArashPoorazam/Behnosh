@@ -4,7 +4,11 @@ import { useRef, useState, type CSSProperties } from "react";
 import { ChevronLeft, ChevronRight, ShoppingBag } from "lucide-react";
 import type { Product } from "@/lib/api";
 import { number } from "@/lib/money";
-import { catalogDisplay, productPoster } from "@/lib/catalog-display";
+import {
+  catalogDisplay,
+  customProductImage,
+  productPoster,
+} from "@/lib/catalog-display";
 import { PurchaseControls } from "./purchase-controls";
 
 type Props = {
@@ -32,7 +36,10 @@ export function ProductCatalog({
   });
   const touch = useRef<{ x: number; y: number } | null>(null);
   const items = products
-    .filter((p) => catalogDisplay[p.asset]?.group === group)
+    .filter(
+      (p) =>
+        p.details?.active !== false && catalogDisplay[p.asset]?.group === group,
+    )
     .sort(
       (a, b) =>
         Object.keys(catalogDisplay).indexOf(a.asset) -
@@ -54,7 +61,8 @@ export function ProductCatalog({
       aria-labelledby="shop-heading"
       style={
         {
-          "--catalog-color": display?.color ?? "#d6eac6",
+          "--catalog-color":
+            product?.details?.background_color ?? display?.color ?? "#d6eac6",
           "--catalog-accent": display?.accent ?? "#236348",
         } as CSSProperties
       }
@@ -144,7 +152,7 @@ export function ProductCatalog({
                   onClick={() => choose(i)}
                 >
                   <img
-                    src={productPoster(p.asset)}
+                    src={customProductImage(p) ?? productPoster(p.asset)}
                     alt={p.name}
                     width={800}
                     height={1000}
@@ -197,11 +205,15 @@ export function ProductCatalog({
               <dl className="product-specs">
                 <div>
                   <dt>حجم هر عدد</dt>
-                  <dd>{display.volume}</dd>
+                  <dd>
+                    {product.details
+                      ? `${number(product.details.volume_ml)} میلی‌لیتر`
+                      : display.volume}
+                  </dd>
                 </div>
                 <div>
                   <dt>بسته‌بندی</dt>
-                  <dd>{display.packaging}</dd>
+                  <dd>{product.details?.packaging ?? display.packaging}</dd>
                 </div>
                 <div>
                   <dt>خانواده</dt>

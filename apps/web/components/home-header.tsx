@@ -98,16 +98,24 @@ export function HomeHeader({
           >
             {navigation ?? (
               <>
-                <a href={`${homePath}#brands`}>خانواده بهنوش</a>
-                <a href={`${homePath}#heritage`}>داستان ما</a>
-                <a href="/#malt-story">از جو تا دلستر</a>
-                <a href={`${homePath}#contact`}>ارتباط با ما</a>
+                <a className="header-underline" href={`${homePath}#brands`}>
+                  خانواده بهنوش
+                </a>
+                <a className="header-underline" href="/#malt-story">
+                  از جو تا دلستر
+                </a>
+                <a className="header-underline" href={`${homePath}#heritage`}>
+                  داستان ما
+                </a>
+                <a className="header-underline" href={`${homePath}#contact`}>
+                  ارتباط با ما
+                </a>
               </>
             )}
           </nav>
         )}
         {action ?? (
-          <Link className="brand-shop" href="/products">
+          <Link className="brand-shop header-underline" href="/products">
             کشف محصولات
           </Link>
         )}

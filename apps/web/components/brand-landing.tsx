@@ -8,7 +8,7 @@ import { BrandFooter } from "./brand-shell";
 import { MaltStory } from "./malt-story";
 import { Bubbles } from "./brand-bubbles";
 import { ProductUniverse } from "./product-universe";
-import { brands } from "@/lib/brand-content";
+import { brands, brandPath } from "@/lib/brand-content";
 import { useHomeBackground } from "./use-home-background";
 import { useFooterMotion } from "./use-footer-motion";
 import { useHomeScroll } from "./use-home-scroll";
@@ -172,7 +172,7 @@ export default function BrandLanding() {
                   <Link
                     className="cap-link"
                     key={b.slug}
-                    href={`/brands/${b.slug}`}
+                    href={brandPath(b.slug)}
                     style={{ "--delay": `${-i * 1.3}s` } as CSSProperties}
                   >
                     <img
@@ -190,6 +190,7 @@ export default function BrandLanding() {
             </section>
           </div>
         </div>
+        <MaltStory />
         <section
           id="heritage"
           className="heritage"
@@ -237,7 +238,6 @@ export default function BrandLanding() {
             <strong>بهنوش؛ ۶۰ سال تجربه، یک دنیا طعم، یک عمر خاطره</strong>
           </div>
         </section>
-        <MaltStory />
       </main>
       <BrandFooter />
     </div>

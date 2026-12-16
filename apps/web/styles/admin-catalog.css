@@ -1,0 +1,341 @@
+.admin-shell .admin-catalog-controls {
+  flex-direction: row;
+  align-items: end;
+  justify-content: space-between;
+}
+
+.admin-catalog-controls label {
+  flex: 1;
+  max-width: 430px;
+}
+
+.admin-shell .admin-catalog-controls > .button {
+  align-self: end;
+  flex: 0 0 auto;
+}
+
+.admin-catalog-list {
+  margin: 0;
+  padding: 0;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  background: #fff;
+  list-style: none;
+}
+
+.admin-catalog-list > li + li {
+  border-block-start: 1px solid #ecebf3;
+}
+
+.admin-catalog-row {
+  display: grid;
+  grid-template-columns:
+    46px minmax(0, 1fr) clamp(72px, 12cqw, 125px) clamp(110px, 14cqw, 150px)
+    17px;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  min-height: 64px;
+  padding: 8px 16px;
+  border: 0;
+  background: transparent;
+  color: var(--ink);
+  cursor: pointer;
+  text-align: start;
+}
+
+.admin-catalog-list li:first-child .admin-catalog-row {
+  border-start-start-radius: 14px;
+  border-start-end-radius: 14px;
+}
+
+.admin-catalog-list li:last-child .admin-catalog-row {
+  border-end-start-radius: 14px;
+  border-end-end-radius: 14px;
+}
+
+.admin-catalog-row:hover {
+  background: #faf9fd;
+}
+
+.admin-shell .admin-catalog-row:focus-visible {
+  outline-offset: -2px;
+}
+
+.admin-catalog-row > svg {
+  color: var(--workspace-accent);
+}
+
+.admin-catalog-thumb {
+  display: grid;
+  place-items: center;
+  width: 46px;
+  height: 46px;
+  overflow: hidden;
+  border-radius: 8px;
+}
+
+.admin-catalog-thumb img {
+  display: block;
+  width: 46px;
+  height: 46px;
+  padding: 3px;
+  object-fit: contain;
+}
+
+.admin-catalog-product {
+  display: grid;
+  gap: 1px;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.admin-catalog-product small,
+.admin-catalog-pack-count {
+  color: var(--workspace-muted);
+  font-size: 0.8125rem;
+}
+
+.admin-catalog-status {
+  justify-self: start;
+  padding: 2px 8px;
+  border-radius: 6px;
+  background: var(--cream);
+  color: var(--workspace-muted);
+  font-size: 0.75rem;
+  white-space: nowrap;
+}
+
+.admin-catalog-status[data-active="true"] {
+  background: #eef9f4;
+  color: #215e4e;
+}
+
+.admin-catalog-dialog {
+  position: fixed;
+  inset: 0;
+  width: min(720px, calc(100% - 32px));
+  max-width: none;
+  max-height: min(860px, calc(100dvh - 32px));
+  margin: auto;
+  padding: 0;
+  overflow: auto;
+  overscroll-behavior: contain;
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  background: #fff;
+  color: var(--ink);
+  box-shadow: 0 14px 80px #25243b40;
+}
+
+.admin-catalog-dialog::backdrop {
+  background: #1d173a80;
+}
+
+.admin-form.admin-product-form {
+  gap: 0;
+}
+
+.admin-product-form-header,
+.admin-product-form-footer {
+  position: sticky;
+  z-index: 1;
+  display: flex;
+  padding: 12px clamp(14px, 3vw, 24px);
+  background: #fff;
+}
+
+.admin-product-form-header {
+  inset-block-start: 0;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  border-block-end: 1px solid var(--line);
+}
+
+.admin-product-form-header h2 {
+  overflow-wrap: anywhere;
+  font-size: 1.15rem;
+}
+
+.admin-product-form-header h2:focus {
+  outline: 0;
+}
+
+.admin-product-form-header .icon-button {
+  flex: none;
+}
+
+.admin-product-form-body {
+  display: grid;
+  gap: 18px;
+  padding: 16px clamp(14px, 3vw, 24px);
+}
+
+.admin-product-form-footer {
+  inset-block-end: 0;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 8px;
+  border-block-start: 1px solid var(--line);
+}
+
+.admin-product-section,
+.admin-package {
+  min-width: 0;
+  margin: 0;
+  padding: 14px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+}
+
+.admin-product-section legend,
+.admin-package legend {
+  padding-inline: 5px;
+  font-weight: 700;
+}
+
+.admin-package legend {
+  color: var(--workspace-muted);
+  font-size: 0.875rem;
+}
+
+.admin-product-fields {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+}
+
+@media (min-width: 720px) {
+  .admin-product-section.admin-product-fields {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+.admin-product-fields label,
+.admin-product-appearance-fields label {
+  display: grid;
+  align-content: start;
+  gap: 6px;
+  min-width: 0;
+  font-size: 0.875rem;
+}
+
+.admin-product-description {
+  grid-column: 1 / -1;
+}
+
+.admin-product-form textarea {
+  resize: vertical;
+}
+
+.admin-product-appearance {
+  display: grid;
+  grid-template-columns: minmax(80px, 128px) minmax(0, 1fr);
+  align-items: start;
+  gap: 14px;
+}
+
+.admin-product-preview {
+  display: grid;
+  place-items: center;
+  width: 100%;
+  aspect-ratio: 1;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  color: var(--workspace-muted);
+}
+
+.admin-product-preview img {
+  width: 100%;
+  height: 100%;
+  max-height: 128px;
+  object-fit: contain;
+}
+
+.admin-product-appearance-fields {
+  display: grid;
+  gap: 10px;
+  min-width: 0;
+}
+
+.admin-product-color {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: end;
+  gap: 6px 12px;
+}
+
+.admin-product-color input {
+  width: 100%;
+  padding: 4px 8px;
+  cursor: pointer;
+}
+
+.admin-package-fields {
+  display: grid;
+  gap: 12px;
+}
+
+.admin-product-form .check-label,
+.admin-package-fields .small-button {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  justify-self: start;
+}
+
+.admin-product-form .muted,
+.admin-product-publish {
+  font-size: 0.875rem;
+}
+
+@container (max-width: 520px) {
+  .admin-catalog-row {
+    grid-template-columns: 46px minmax(0, 1fr) auto 14px;
+    gap: 5px 8px;
+    padding-inline: 10px;
+  }
+
+  .admin-catalog-thumb {
+    grid-row: span 2;
+  }
+
+  .admin-catalog-pack-count {
+    grid-column: 2;
+    grid-row: 2;
+  }
+
+  .admin-catalog-status,
+  .admin-catalog-row > svg {
+    grid-row: span 2;
+  }
+
+  .admin-catalog-status {
+    grid-column: 3;
+  }
+
+  .admin-catalog-row > svg {
+    grid-column: 4;
+  }
+}
+
+@media (max-width: 550px) {
+  .admin-shell .admin-catalog-controls {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .admin-shell .admin-catalog-controls > .button {
+    align-self: start;
+  }
+
+  .admin-product-fields {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .admin-product-appearance {
+    grid-template-columns: minmax(64px, 80px) minmax(0, 1fr);
+    gap: 8px;
+  }
+}

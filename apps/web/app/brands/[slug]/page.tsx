@@ -1,18 +1,21 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { brands } from "@/lib/brand-content";
-import { DadliExperience } from "@/components/dadli-experience";
-import { BrandMark, BrandFooter } from "@/components/brand-shell";
+import { brands, brandPath } from "@/lib/brand-content";
+import { BrandFooter } from "@/components/brand-shell";
 import { BrandCommerceProvider } from "@/components/brand-commerce";
 import { BrandExperience } from "@/components/brand-experience";
+import { BrandHeader } from "@/components/brand-header";
 import { brandExperiences } from "@/lib/brand-experiences";
-import "@/styles/dadali-page.css";
 import "@/styles/brand-experiences.css";
 import "@/styles/brand-interactions.css";
 import "@/styles/brand-purchase.css";
 import "@/styles/brand-viewport.css";
 export function generateStaticParams() {
-  return brands.map(({ slug }) => ({ slug }));
+  return brands
+    .filter(
+      ({ slug }) => slug !== "dadli" && brandPath(slug) === `/brands/${slug}`,
+    )
+    .map(({ slug }) => ({ slug }));
 }
 export async function generateMetadata({
   params,
@@ -38,40 +41,27 @@ export default async function BrandPage({
       </BrandCommerceProvider>
     );
   }
-  if (slug === "dadali") {
-    return (
-      <BrandCommerceProvider>
-        <main id="main" className="brand-site dadali-page">
-          <h1 className="sr-only">دنیای دادالی</h1>
-          <DadliExperience standalone />
-        </main>
-      </BrandCommerceProvider>
-    );
-  }
   return (
-    <div className="brand-site brand-subpage">
-      <header className="brand-subheader">
-        <Link href="/" aria-label="بهنوش، خانه">
-          <BrandMark />
-        </Link>
-        <Link href="/#brands">بازگشت به خانواده بهنوش ←</Link>
-      </header>
-      <main id="main">
-        <section className="brand-pending">
-          <img
-            src={`/assets/brand/${slug}.png`}
-            alt=""
-            width="160"
-            height="160"
-          />
-          <h1>{brand.name}</h1>
-          <p>داستان تازه‌ی این خانواده به‌زودی اینجا آغاز می‌شود.</p>
-          <Link className="brand-pill" href="/products">
-            مشاهده محصولات بهنوش ↖
-          </Link>
-        </section>
-      </main>
-      <BrandFooter />
-    </div>
+    <BrandCommerceProvider>
+      <div className="brand-site brand-subpage">
+        <BrandHeader slug={slug} />
+        <main id="main">
+          <section className="brand-pending">
+            <img
+              src={`/assets/brand/${slug}.png`}
+              alt=""
+              width="160"
+              height="160"
+            />
+            <h1>{brand.name}</h1>
+            <p>داستان تازه‌ی این خانواده به‌زودی اینجا آغاز می‌شود.</p>
+            <Link className="brand-pill" href="/products">
+              مشاهده محصولات بهنوش ↖
+            </Link>
+          </section>
+        </main>
+        <BrandFooter />
+      </div>
+    </BrandCommerceProvider>
   );
 }

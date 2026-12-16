@@ -38,8 +38,8 @@ export function BrandFooter() {
               <h3>دنیای بهنوش</h3>
               <a href="/#brands">خانواده بهنوش</a>
               <Link href="/products">همه محصولات</Link>
-              <a href="/#heritage">داستان ما</a>
               <a href="/#malt-story">از جو تا دلستر</a>
+              <a href="/#heritage">داستان ما</a>
             </nav>
           </div>
           <FooterSocials />

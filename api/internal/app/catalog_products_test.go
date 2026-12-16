@@ -1,6 +1,7 @@
 package app
 
 import (
+	"behnosh/api/internal/store"
 	"bytes"
 	"encoding/json"
 	"io"
@@ -9,6 +10,81 @@ import (
 	"slices"
 	"testing"
 )
+
+func TestEditImportedCatalogProductAndAddPack(t *testing.T) {
+	f := setup(t)
+	snapshot, err := store.LoadCatalog("../../catalog/products.json", "../../..")
+	if err != nil {
+		t.Fatal(err)
+	}
+	if _, err := store.ImportCatalog(t.Context(), f.db, snapshot, false); err != nil {
+		t.Fatal(err)
+	}
+	admin := f.shopper(t)
+	status, body := admin.call(t, "POST", "/login", map[string]string{
+		"username": "admin", "password": "integration-password",
+	})
+	admin.csrf = expectJSON[Session](t, status, body, 200).CSRF
+
+	const id = "behnoush-118"
+	isProduct := func(p Product) bool { return p.ID == id }
+	status, body = admin.call(t, "GET", "/admin/catalog", nil)
+	products := expectJSON[[]Product](t, status, body, 200)
+	index := slices.IndexFunc(products, isProduct)
+	if len(products) != 107 || index < 0 || products[index].Details.Flavor != "لیمو" || len(products[index].Variants) != 0 {
+		t.Fatal("the admin catalog should include imported products without offers")
+	}
+
+	active := true
+	pack := catalogVariantInput{
+		RequestKey: "166093c6-11aa-46e7-959a-26262432f5e1",
+		SKU:        "TEST-LEMON-30", Name: "بسته ۳۰ عددی", Units: 30, Price: 9000000, Active: &active,
+	}
+	input := map[string]any{
+		"name": "دلستر لیمویی ویژه", "description": "عرضه آزمایشی", "brand": "دلستر",
+		"category": "نوشیدنی مالت بدون الکل", "flavor": "لیمو", "packaging": "شیشه", "volume_ml": 320, "active": true,
+		"background_color": "#e4d7f0", "variants": []catalogVariantInput{pack},
+	}
+	image := []byte{0x89, 'P', 'N', 'G', 0x0d, 0x0a, 0x1a, 0x0a}
+	path := "/admin/catalog/" + id
+	status, body = uploadCatalogProduct(t, admin, "PATCH", path, input, image)
+	expectJSON[map[string]bool](t, status, body, 200)
+	status, body = uploadCatalogProduct(t, admin, "PATCH", path, input, nil)
+	expectJSON[map[string]bool](t, status, body, 200)
+
+	shopper := f.shopper(t)
+	status, body = shopper.call(t, "GET", "/catalog", nil)
+	products = expectJSON[[]Product](t, status, body, 200)
+	index = slices.IndexFunc(products, isProduct)
+	if index < 0 {
+		t.Fatal("edited product was missing from public catalog")
+	}
+	product := products[index]
+	if product.Name != input["name"] || product.Asset != "catalog-118" || product.Details.BackgroundColor != "#e4d7f0" ||
+		!product.Details.HasCustomImage || len(product.Variants) != 1 || product.Variants[0].Units != 30 || product.Variants[0].Available != 0 {
+		t.Fatalf("unexpected edited product: %+v", product)
+	}
+	if status, body := shopper.call(t, "GET", "/catalog/images/"+id, nil); status != 200 || !bytes.Equal(body, image) {
+		t.Fatal("the uploaded photo did not survive a repeated save")
+	}
+	var warehouses int
+	if err := f.db.QueryRow(t.Context(), "SELECT count(*) FROM inventory_balances WHERE variant_id=$1", product.Variants[0].ID).Scan(&warehouses); err != nil || warehouses != 2 {
+		t.Fatalf("new pack balances in %d warehouses: %v", warehouses, err)
+	}
+
+	pack.ID, pack.RequestKey = product.Variants[0].ID, ""
+	pack.Price = 9500000
+	input["variants"] = []catalogVariantInput{pack}
+	input["background_color"] = ""
+	status, body = uploadCatalogProduct(t, admin, "PATCH", path, input, nil)
+	expectJSON[map[string]bool](t, status, body, 200)
+	status, body = shopper.call(t, "GET", "/catalog", nil)
+	products = expectJSON[[]Product](t, status, body, 200)
+	index = slices.IndexFunc(products, isProduct)
+	if index < 0 || products[index].Variants[0].Price != pack.Price || products[index].Details.BackgroundColor != "" {
+		t.Fatal("price update or default color reset did not persist")
+	}
+}
 
 func TestManagedCatalogDraftAndStock(t *testing.T) {
 	f := setup(t)

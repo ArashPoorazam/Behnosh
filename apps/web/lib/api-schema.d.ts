@@ -606,6 +606,8 @@ export interface components {
       packaging: string;
       volume_ml: number;
       active: boolean;
+      background_color?: string;
+      has_custom_image?: boolean;
     };
     Product: {
       id: string;
@@ -621,6 +623,18 @@ export interface components {
       units: number;
       /** Format: int64 */
       price_rial: number;
+      active?: boolean;
+    };
+    CatalogVariantUpdate: {
+      sku: string;
+      name: string;
+      units: number;
+      /** Format: int64 */
+      price_rial: number;
+      id?: string;
+      /** Format: uuid */
+      request_key?: string;
+      active: boolean;
     };
     CatalogProductInput: {
       name: string;
@@ -631,6 +645,8 @@ export interface components {
       packaging: string;
       volume_ml: number;
       active: boolean;
+      background_color?: string;
+      variants?: components["schemas"]["CatalogVariantUpdate"][];
     };
     CatalogProductCreateInput: {
       name: string;
@@ -641,6 +657,7 @@ export interface components {
       packaging: string;
       volume_ml: number;
       active: boolean;
+      background_color?: string;
       /** Format: uuid */
       request_key: string;
       variants: components["schemas"]["CatalogVariantInput"][];

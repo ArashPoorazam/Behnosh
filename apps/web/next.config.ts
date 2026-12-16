@@ -2,6 +2,15 @@ import type { NextConfig } from "next";
 const config: NextConfig = {
   devIndicators: false,
   poweredByHeader: false,
+  async redirects() {
+    return [
+      {
+        source: "/brands/vitamin-c",
+        destination: "/vitamin-c",
+        permanent: true,
+      },
+    ];
+  },
   async rewrites() {
     return [
       {

@@ -27,6 +27,7 @@ try {
   ]) {
     await page.setViewportSize(viewport);
     for (const [slug, ids] of Object.entries(brands)) {
+      const standalone = slug === "vitamin-c";
       await page.goto(`${base}/brands/${slug}`, { waitUntil: "networkidle" });
       await page.addStyleTag({ content: "nextjs-portal { display: none; }" });
       const stage = page.locator(".product-stage-3d");
@@ -34,32 +35,56 @@ try {
         timeout: 30000,
       });
       await expect(stage.locator("canvas")).toBeVisible();
-      const layout = await page.evaluate(() => ({
-        overflow: document.documentElement.scrollWidth > innerWidth,
-        clipped: [...document.querySelectorAll(".campaign a, .campaign button")]
-          .filter((el) => {
-            const r = el.getBoundingClientRect();
-            return (
-              r.width > 0 &&
-              (r.left < -1 ||
-                r.right > innerWidth + 1 ||
-                r.top < -1 ||
-                r.bottom > document.documentElement.scrollHeight + 1)
-            );
-          })
-          .map((el) => el.textContent),
-      }));
+      const layout = await page.evaluate(
+        (standalone) => ({
+          overflow: document.documentElement.scrollWidth > innerWidth,
+          belowScreen:
+            standalone && document.documentElement.scrollHeight > innerHeight,
+          clipped: [
+            ...document.querySelectorAll(
+              standalone
+                ? ".vitamin-page a, .vitamin-page button"
+                : ".campaign a, .campaign button",
+            ),
+          ]
+            .filter((el) => {
+              const r = el.getBoundingClientRect();
+              return (
+                r.width > 0 &&
+                (r.left < -1 ||
+                  r.right > innerWidth + 1 ||
+                  r.top < -1 ||
+                  r.bottom > document.documentElement.scrollHeight + 1)
+              );
+            })
+            .map((el) => el.textContent),
+        }),
+        standalone,
+      );
       expect(layout, `${slug}: ${viewport.width}x${viewport.height}`).toEqual({
         overflow: false,
+        belowScreen: false,
         clipped: [],
       });
-      await expect(page.locator(".campaign-header img")).toHaveCount(0);
       await expect(page.getByText("بچرخون", { exact: true })).toHaveCount(0);
       await expect(page.locator(".brand-add")).toBeEnabled();
-      await expect(page.locator(".campaign-header")).toHaveCSS(
+      const header = page.locator(".campaign-header");
+      await expect(header.locator("img")).toHaveCount(0);
+      await expect(header.getByText("BEHNOUSH", { exact: true })).toBeVisible();
+      await expect(header).toHaveCSS(
         "height",
         viewport.width <= 700 ? "58px" : "64px",
       );
+      if (standalone) {
+        await expect(page).toHaveURL(`${base}/vitamin-c`);
+        await expect(
+          stage.getByRole("button", { name: "چرخاندن بطری" }),
+        ).toBeVisible();
+        await expect(page.locator(".brand-purchase")).toHaveAttribute(
+          "data-source",
+          "catalog-143",
+        );
+      }
       const choices = page.locator(".brand-choice");
       for (let i = 0; i < (await choices.count()); i++) {
         await choices.nth(i).click();
@@ -147,17 +172,64 @@ try {
     await expect(page.locator(".brand-model-canvas canvas")).toHaveCount(1);
     console.log(`PASS ${slug}: distinct motion and rapid interactions`);
   }
+  const dadliResponse = await page.goto(`${base}/brands/dadli`, {
+    waitUntil: "networkidle",
+  });
+  expect(dadliResponse.status()).toBe(200);
+  await expect(page).toHaveURL(`${base}/brands/dadli`);
+  const shelfTabs = page.getByRole("tab");
+  const display = page.locator(".dadli-display-stage");
+  await expect(display).toHaveAttribute("data-ready", "true");
+  const dadliCanvas = display.locator("canvas");
+  await expect(dadliCanvas).toBeVisible();
+  const idleFrame = await dadliCanvas.screenshot();
+  await expect
+    .poll(async () => (await dadliCanvas.screenshot()).equals(idleFrame), {
+      timeout: 20000,
+    })
+    .toBe(false);
+  await dadliCanvas.evaluate((el) => (el.dataset.initialCanvas = "true"));
+  const spotlightPoster = page.locator('[data-spotlight="true"]');
+  await expect(spotlightPoster).toBeHidden();
+  const peach = page.locator('[data-dadli-bottle="peach"]');
+  const spotlight = await display.boundingBox();
+  const shelf = await page.locator(".dadli-shelf").boundingBox();
+  expect(shelf.x + shelf.width / 2).toBeCloseTo(
+    spotlight.x + spotlight.width / 2,
+    0,
+  );
+  await expect(page.locator(".dadli-shelf")).toHaveText("");
+  const peachSlot = await peach.boundingBox();
+  await shelfTabs.nth(1).click();
+  await expect(display).toHaveAttribute("data-asset", "dadli-peach");
+  await shelfTabs.last().click();
+  await expect(display).toHaveAttribute("data-asset", "dadli-multivitamin");
+  await expect(page.locator("[data-in-motion]")).toHaveCount(0);
+  expect((await peach.boundingBox()).x).toBeLessThan(peachSlot.x);
+  await shelfTabs.nth(2).click();
+  await expect(display).toHaveAttribute("data-asset", "dadli-coconut");
+  await expect(display).toHaveAttribute("data-fruit", "coconut");
+  await expect(dadliCanvas).toHaveCount(1);
+  await expect(dadliCanvas).toHaveAttribute("data-initial-canvas", "true");
+  await expect(spotlightPoster).toBeHidden();
+  await shelfTabs.nth(2).press("Home");
+  await expect(shelfTabs.first()).toBeFocused();
+  await expect(shelfTabs.first()).toHaveAttribute("aria-selected", "true");
+  console.log(
+    "PASS Dadli: 3D bottles and fruit, idle motion, persistent canvas, shelf and keyboard selection",
+  );
+
   await page.emulateMedia({ reducedMotion: "reduce" });
   await expect(page.locator(".brand-transition")).toBeHidden();
 
   // Every brand can purchase its selected SKU through the shared cart.
-  for (const slug of [...Object.keys(brands), "dadali"]) {
+  for (const slug of [...Object.keys(brands), "dadli"]) {
     await page.goto(`${base}/brands/${slug}`, { waitUntil: "networkidle" });
     await page.addStyleTag({ content: "nextjs-portal { display: none; }" });
     await expect(page.locator(".brand-add")).toBeEnabled();
-    if (slug === "dadali") {
+    if (slug === "dadli") {
       const tabs = page.getByRole("tab");
-      for (let i = 0; i < (await tabs.count()); i++) {
+      for (let i = 1; i < (await tabs.count()); i++) {
         await tabs.nth(i).click();
         await expect(page.locator(".brand-add")).toBeEnabled();
       }
@@ -192,7 +264,9 @@ try {
     await page.keyboard.press("Escape");
     await expect(page.getByRole("dialog")).not.toBeVisible();
     await page.reload({ waitUntil: "networkidle" });
-    await expect(page.locator(".campaign-cart b")).not.toHaveText("۰");
+    await expect(
+      page.locator(".campaign-header .catalog-cart-badge"),
+    ).toBeVisible();
     console.log(
       `PASS ${slug}: real cart API, selected pack, quantity, drawer, persistence`,
     );
@@ -203,21 +277,26 @@ try {
     { width: 844, height: 390 },
   ]) {
     await page.setViewportSize(viewport);
-    await page.goto(`${base}/brands/dadali`, { waitUntil: "networkidle" });
+    await page.goto(`${base}/brands/dadli`, { waitUntil: "networkidle" });
     await page.addStyleTag({ content: "nextjs-portal { display: none; }" });
     expect(
       await page.evaluate(
-        () => document.documentElement.scrollWidth <= innerWidth,
+        () =>
+          document.documentElement.scrollWidth <= innerWidth &&
+          document.documentElement.scrollHeight <= innerHeight,
       ),
     ).toBe(true);
-    await expect(page.locator(".campaign-header img")).toHaveCount(0);
+    await expect(page.locator(".campaign-header")).toHaveCSS(
+      "height",
+      viewport.width <= 700 ? "58px" : "64px",
+    );
     await page.getByRole("tab").last().click();
     await expect(page.locator(".brand-purchase")).toHaveAttribute(
       "data-source",
       "catalog-196",
     );
     await page.screenshot({
-      path: `test-results/brand-dadali-${viewport.width}.png`,
+      path: `test-results/brand-dadli-${viewport.width}.png`,
       fullPage: true,
     });
   }

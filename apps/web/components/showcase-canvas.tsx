@@ -15,6 +15,7 @@ import {
 } from "react";
 import {
   dadliFlavors,
+  dadliProducts,
   modelUrl,
   type SceneProduct,
   type FruitKind,
@@ -27,6 +28,15 @@ import {
   canHeroPose,
 } from "@/lib/can-hero-motion";
 import { FruitMesh } from "./fruit-mesh";
+
+const dadliFruitKinds = [...new Set(dadliFlavors.map(({ fruit }) => fruit))];
+
+export function preloadDadliModels() {
+  for (const { asset } of dadliProducts) {
+    useLoader.preload(GLTFLoader, modelUrl(asset));
+  }
+}
+
 class Boundary extends Component<
   { children: ReactNode; onError: () => void },
   { failed: boolean }
@@ -51,8 +61,12 @@ function Product({
   enterFromSides,
   referenceMotion = false,
   selected = true,
+  dadliSpotlight = false,
+  still = false,
 }: {
   selected?: boolean;
+  dadliSpotlight?: boolean;
+  still?: boolean;
   progress?: RefObject<number>;
   hero?: boolean;
   enterFromSides?: boolean;
@@ -109,6 +123,36 @@ function Product({
       o.scale.setScalar(pose.scale);
       return;
     }
+    if (dadliSpotlight) {
+      const step = Math.min(delta, 1 / 30);
+      const target = Number(selected);
+      const amount = MathUtils.damp(presence.current, target, 10, step);
+      const moving = !still && Math.abs(amount - target) > 0.015;
+      presence.current = moving ? amount : target;
+      o.visible = presence.current > 0.02;
+      if (!o.visible) {
+        if (!selected) o.position.x = 1.45;
+        return;
+      }
+      const exit = selected ? 0 : -1.45;
+      const x = moving ? MathUtils.damp(o.position.x, exit, 9, step) : exit;
+      const idle = still ? 0 : t;
+      const lift = (1 - Math.cos(idle * 1.15)) * 0.05;
+      const turn = Math.sin(idle * 0.82) * 0.2;
+      const sway = Math.sin(idle * 1.15) * 0.025;
+      o.position.set(
+        x,
+        -0.16 - (1 - presence.current) * 0.34 + lift * presence.current,
+        0,
+      );
+      o.rotation.set(
+        0.01,
+        item.rotation[1] + x * 0.42 + turn * presence.current,
+        -0.025 + x * 0.16 + sway * presence.current,
+      );
+      o.scale.setScalar(1.38 * presence.current);
+      return;
+    }
     presence.current = MathUtils.damp(
       presence.current,
       selected ? 1 : 0,
@@ -135,10 +179,10 @@ function Product({
   return (
     <group
       ref={group}
-      visible={selected}
+      visible={!dadliSpotlight && selected}
       position={item.position}
       rotation={item.rotation}
-      scale={selected ? (item.scale ?? 1) : 0}
+      scale={!dadliSpotlight && selected ? (item.scale ?? 1) : 0}
     >
       <group ref={canMotion}>
         <group ref={float}>
@@ -152,25 +196,56 @@ function Product({
     </group>
   );
 }
-function Fruits({ kind }: { kind: FruitKind }) {
+function Fruits({
+  kind,
+  still = false,
+  offset = 0,
+  selected,
+}: {
+  kind: FruitKind;
+  still?: boolean;
+  offset?: number;
+  selected?: boolean;
+}) {
   const group = useRef<Group>(null);
-  useFrame(({ clock }) => {
-    if (group.current) {
-      group.current.position.y = Math.sin(clock.getElapsedTime()) * 0.08;
-      group.current.rotation.z = Math.sin(clock.getElapsedTime() * 0.6) * 0.035;
+  const presence = useRef(selected === false ? 0 : 1);
+  useFrame(({ clock }, delta) => {
+    const model = group.current;
+    if (!model) return;
+    const time = still ? 0 : clock.elapsedTime;
+    if (selected !== undefined) {
+      const target = Number(selected);
+      const amount = MathUtils.damp(
+        presence.current,
+        target,
+        9,
+        Math.min(delta, 1 / 30),
+      );
+      const moving = !still && Math.abs(amount - target) > 0.015;
+      presence.current = moving ? amount : target;
+      model.visible = presence.current > 0.03;
+      model.scale.setScalar(presence.current);
+      model.position.y = Math.sin(time * 1.12) * 0.07;
+      model.position.z = (presence.current - 1) * 0.55;
+      model.rotation.y = Math.sin(time * 0.87) * 0.13;
+      model.rotation.z =
+        (presence.current - 1) * 0.18 + Math.sin(time * 1.12) * 0.055;
+      return;
     }
+    model.position.y = Math.sin(time) * 0.08;
+    model.rotation.z = Math.sin(time * 0.6) * 0.035;
   });
   return (
-    <group ref={group}>
+    <group ref={group} visible={selected === undefined}>
       <group
-        position={[-1.25, 0.65, 0.1]}
+        position={[-1.25 - offset, 0.65, 0.1]}
         rotation={[0.16, -0.3, 0.35]}
         scale={0.73}
       >
         <FruitMesh kind={kind} />
       </group>
       <group
-        position={[1.15, -0.9, 0.5]}
+        position={[1.15 + offset, -0.9, 0.5]}
         rotation={[0.15, 0.25, -0.45]}
         scale={0.9}
       >
@@ -182,6 +257,8 @@ function Fruits({ kind }: { kind: FruitKind }) {
 function Composition({
   products,
   fruit,
+  dadliSpotlight,
+  still,
   onReady,
   progress,
   hero,
@@ -198,11 +275,21 @@ function Composition({
   referenceMotion?: boolean;
   products: SceneProduct[];
   fruit?: FruitKind;
+  dadliSpotlight: boolean;
+  still: boolean;
   onReady: () => void;
 }) {
   const { width, height } = useThree((s) => s.size);
-  const { gl, scene, camera, advance } = useThree();
+  const { gl, scene, camera, advance, invalidate } = useThree();
   const desktopHero = !!hero && !!referenceMotion;
+  const sceneScale = dadliSpotlight
+    ? Math.min(1, width / (height * 0.94))
+    : hero && !desktopHero
+      ? Math.min(1, (width / height) * 0.78)
+      : 1;
+  useEffect(() => {
+    if (dadliSpotlight) invalidate();
+  }, [dadliSpotlight, still, activeAsset, fruit, invalidate]);
   useEffect(() => {
     if (!(camera instanceof PerspectiveCamera)) return;
     camera.position.z = desktopHero
@@ -215,7 +302,7 @@ function Composition({
   }, [camera, desktopHero, hero]);
   useEffect(() => {
     let cancelled = false;
-    // Compile even the offscreen cans before the first scroll-driven entrance.
+    // Warm up materials for all products, including models outside the display.
     void gl
       .compileAsync(scene, camera)
       .then(() => {
@@ -231,9 +318,7 @@ function Composition({
     };
   }, [gl, scene, camera, advance, onReady, onError]);
   return (
-    <group
-      scale={hero && !desktopHero ? Math.min(1, (width / height) * 0.78) : 1}
-    >
+    <group scale={sceneScale}>
       {products.map((p, i) => (
         <Product
           key={`${p.asset}-${i}-${desktopHero}`}
@@ -244,22 +329,36 @@ function Composition({
           enterFromSides={enterFromSides}
           referenceMotion={desktopHero}
           selected={!activeAsset || p.asset === activeAsset}
+          dadliSpotlight={dadliSpotlight}
+          still={still}
         />
       ))}
-      {activeAsset
-        ? dadliFlavors.map((f) => (
-            <group key={f.id} visible={activeAsset === `dadli-${f.id}`}>
-              <Fruits kind={f.fruit} />
-            </group>
+      {dadliSpotlight
+        ? dadliFruitKinds.map((kind) => (
+            <Fruits
+              key={kind}
+              kind={kind}
+              selected={kind === fruit}
+              still={still}
+              offset={0.28}
+            />
           ))
-        : fruit && <Fruits kind={fruit} />}
+        : activeAsset
+          ? dadliFlavors.map((f) => (
+              <group key={f.id} visible={activeAsset === `dadli-${f.id}`}>
+                <Fruits kind={f.fruit} />
+              </group>
+            ))
+          : fruit && <Fruits kind={fruit} still={still} />}
     </group>
   );
 }
 export default function ShowcaseCanvas({
   products,
   fruit,
+  dadliSpotlight = false,
   active,
+  still = false,
   progress,
   hero,
   enterFromSides,
@@ -275,7 +374,9 @@ export default function ShowcaseCanvas({
   activeAsset?: string;
   products: SceneProduct[];
   fruit?: FruitKind;
+  dadliSpotlight?: boolean;
   active: boolean;
+  still?: boolean;
   onReady: () => void;
   onError: () => void;
 }) {
@@ -283,7 +384,7 @@ export default function ShowcaseCanvas({
     <Boundary onError={onError}>
       <Canvas
         resize={{ offsetSize: true }}
-        frameloop={active ? "always" : "never"}
+        frameloop={active ? (still ? "demand" : "always") : "never"}
         dpr={[1, 1.75]}
         camera={{ position: [0, 0, hero ? 10.8 : 8.6], fov: 34 }}
         gl={{ alpha: true, antialias: true, powerPreference: "low-power" }}
@@ -299,6 +400,8 @@ export default function ShowcaseCanvas({
           <Composition
             products={products}
             fruit={fruit}
+            dadliSpotlight={dadliSpotlight}
+            still={still}
             onReady={onReady}
             onError={onError}
             progress={progress}

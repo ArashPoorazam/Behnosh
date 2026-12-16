@@ -10,14 +10,19 @@ import (
 
 func (a *App) catalogProducts(ctx context.Context, includeInactive bool) ([]Product, error) {
 	rows, err := a.DB.Query(ctx, `
-		SELECT p.id, p.name, p.description, p.asset, v.id, v.sku, v.name, v.units, v.price_rial,
-			b.on_hand-b.reserved, v.active, m.product_id IS NOT NULL, coalesce(m.brand,''),
-			c.name, coalesce(m.flavor,''), coalesce(m.packaging,''), coalesce(m.volume_ml,0), p.active
+		SELECT p.id, p.name, p.description, coalesce(nullif(p.asset,''), 'catalog-'||s.source_product_id, ''),
+			coalesce(v.id,''), coalesce(v.sku,''), coalesce(v.name,''), coalesce(v.units,0), coalesce(v.price_rial,0),
+			coalesce(b.on_hand-b.reserved,0), coalesce(v.active,false), m.product_id IS NOT NULL,
+			coalesce(m.brand,s.brand,''), CASE WHEN m.product_id IS NULL THEN coalesce(s.category,c.name) ELSE c.name END,
+			coalesce(m.flavor,s.flavor,''), coalesce(m.packaging,s.packaging,''), coalesce(m.volume_ml,s.volume_ml,0),
+			p.active, coalesce(m.background_color,''), m.image IS NOT NULL
 		FROM products p JOIN categories c ON c.id=p.category_id
 		LEFT JOIN managed_products m ON m.product_id=p.id
-		JOIN variants v ON v.product_id=p.id
-		JOIN inventory_balances b ON b.variant_id=v.id AND b.warehouse_id='tehran'
-		WHERE (p.active AND (v.active OR m.product_id IS NOT NULL)) OR $1
+		LEFT JOIN product_sources s ON s.product_id=p.id
+		LEFT JOIN variants v ON v.product_id=p.id AND ($1 OR (p.active AND v.active))
+		LEFT JOIN inventory_balances b ON b.variant_id=v.id AND b.warehouse_id='tehran'
+		WHERE $1 OR (p.active AND v.id IS NOT NULL)
+			OR (m.product_id IS NOT NULL AND (p.active OR p.id NOT LIKE 'managed-%'))
 		ORDER BY p.id DESC, v.units, v.id`, includeInactive)
 	if err != nil {
 		return nil, err
@@ -31,20 +36,21 @@ func (a *App) catalogProducts(ctx context.Context, includeInactive bool) ([]Prod
 		var managed bool
 		var details ProductDetails
 		if err = rows.Scan(&p.ID, &p.Name, &p.Description, &p.Asset, &v.ID, &v.SKU, &v.Name, &v.Units, &v.Price, &v.Available, &v.Active,
-			&managed, &details.Brand, &details.Category, &details.Flavor, &details.Packaging, &details.Volume, &details.Active); err != nil {
+			&managed, &details.Brand, &details.Category, &details.Flavor, &details.Packaging, &details.Volume, &details.Active,
+			&details.BackgroundColor, &details.HasCustomImage); err != nil {
 			return nil, err
 		}
 		i, ok := indices[p.ID]
 		if !ok {
 			i = len(products)
 			indices[p.ID] = i
-			if managed {
+			if managed || includeInactive {
 				p.Details = &details
 			}
 			p.Variants = []Variant{}
 			products = append(products, p)
 		}
-		if includeInactive || v.Active {
+		if v.ID != "" {
 			products[i].Variants = append(products[i].Variants, v)
 		}
 	}

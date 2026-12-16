@@ -12,7 +12,7 @@ import {
 } from "three";
 
 /** Local studio cards produce broad reflections without an external HDRI. */
-export function ProductStudio() {
+export function ProductStudio({ warm = false }: { warm?: boolean }) {
   const { gl, scene, invalidate } = useThree();
   useEffect(() => {
     const studio = new Scene();
@@ -27,7 +27,9 @@ export function ProductStudio() {
     ];
     for (const card of cards) {
       const material = new MeshBasicMaterial({
-        color: new Color().setScalar(card.power),
+        color: warm
+          ? new Color(1, 0.81, 0.65).multiplyScalar(card.power * 0.69)
+          : new Color().setScalar(card.power),
       });
       const panel = new Mesh(geometry, material);
       panel.position.set(card.at[0], card.at[1], card.at[2]);
@@ -42,7 +44,7 @@ export function ProductStudio() {
       intensity: scene.environmentIntensity,
     };
     scene.environment = target.texture;
-    scene.environmentIntensity = 0.85;
+    scene.environmentIntensity = warm ? 0.67 : 0.85;
     geometry.dispose();
     for (const panel of studio.children) {
       if (panel instanceof Mesh)
@@ -55,13 +57,13 @@ export function ProductStudio() {
       scene.environmentIntensity = previous.intensity;
       target.dispose();
     };
-  }, [gl, scene, invalidate]);
+  }, [gl, scene, invalidate, warm]);
   return (
     <>
-      <ambientLight intensity={0.25} />
-      <directionalLight position={[-3.5, 5, 6]} intensity={1.8} />
-      <directionalLight position={[4, 1, 2]} intensity={0.65} />
-      <directionalLight position={[1, 4, -4]} intensity={1.6} />
+      <ambientLight intensity={warm ? 0.34 : 0.25} />
+      <directionalLight position={[-3.5, 5, 6]} intensity={warm ? 1.18 : 1.8} />
+      <directionalLight position={[4, 1, 2]} intensity={warm ? 0.38 : 0.65} />
+      <directionalLight position={[1, 4, -4]} intensity={warm ? 1.35 : 1.6} />
     </>
   );
 }

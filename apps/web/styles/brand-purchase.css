@@ -188,21 +188,6 @@
 .campaign--synergy .brand-quantity {
   border-radius: 2px;
 }
-.dadali-page .brand-purchase {
-  border: 1px solid color-mix(in srgb, var(--flavor-ink) 25%, transparent);
-  padding: 22px 22px 12px;
-  border-radius: 28px;
-  background: #ffffff38;
-}
-.dadali-page .brand-add {
-  color: var(--flavor-bg);
-  background: var(--flavor-ink);
-  border-radius: 30px;
-}
-.dadali-page .brand-pack-options label,
-.dadali-page .brand-quantity {
-  border-radius: 30px;
-}
 @media (max-width: 700px) {
   .brand-purchase {
     padding-top: 16px;
@@ -228,8 +213,7 @@
   }
   .campaign--start .brand-purchase,
   .campaign--vitamin-c .brand-purchase,
-  .campaign--synergy .brand-purchase,
-  .dadali-page .brand-purchase {
+  .campaign--synergy .brand-purchase {
     padding: 16px 16px 8px;
   }
 }

@@ -1,108 +1,60 @@
 "use client";
-import { useState } from "react";
-import { Plus } from "lucide-react";
-import { normalizeSearch } from "@/lib/all-products";
+
+import { useEffect, useRef, useState, type MouseEvent } from "react";
+import { ChevronLeft, Plus } from "lucide-react";
+import { flavorColor, normalizeSearch } from "@/lib/all-products";
+import { customProductImage, productPoster } from "@/lib/catalog-display";
 import type { CatalogSuggestions } from "@/lib/catalog-suggestions";
+import type { Product } from "@/lib/api";
+import { number } from "@/lib/money";
 import { CatalogProductForm } from "./catalog-product-form";
-import { api, unwrap, type Product, type Variant } from "@/lib/api";
-import { toman } from "@/lib/money";
-function VariantEditor({
-  variant,
-  productName,
-  run,
-}: {
-  variant: Variant;
-  productName: string;
-  run: (operation: () => Promise<void>) => Promise<void>;
-}) {
-  const [name, setName] = useState(variant.name);
-  const [price, setPrice] = useState(variant.price_rial);
-  const [active, setActive] = useState(variant.active);
-  return (
-    <form
-      className="panel admin-form"
-      onSubmit={(e) => {
-        e.preventDefault();
-        void run(async () => {
-          unwrap(
-            await api.PATCH("/api/v1/admin/variants/{id}", {
-              params: { path: { id: variant.id } },
-              body: { name, price_rial: price, active },
-            }),
-          );
-        });
-      }}
-    >
-      <h3>
-        {productName} · <bdi>{variant.sku}</bdi>
-      </h3>
-      <label>
-        نام بسته
-        <input
-          required
-          value={name}
-          maxLength={80}
-          onChange={(e) => setName(e.target.value)}
-        />
-      </label>
-      <label>
-        قیمت دقیق به ریال
-        <input
-          dir="ltr"
-          type="number"
-          min="10"
-          max="1000000000"
-          step="10"
-          required
-          value={price}
-          onChange={(e) => setPrice(Number(e.target.value))}
-        />
-        <small>{toman(price)} تومان</small>
-      </label>
-      <label className="check-label">
-        <input
-          type="checkbox"
-          checked={active}
-          onChange={(e) => setActive(e.target.checked)}
-        />{" "}
-        قابل فروش
-      </label>
-      <button className="button dark">ذخیره محصول</button>
-    </form>
-  );
-}
+
 export function CatalogPanel({
   products,
   suggestions,
   run,
+  busy,
 }: {
   products: Product[];
   suggestions: CatalogSuggestions;
   run: (operation: () => Promise<void>) => Promise<void>;
+  busy: boolean;
 }) {
   const [editing, setEditing] = useState("");
   const [search, setSearch] = useState("");
+  const opener = useRef<HTMLButtonElement>(null);
   const query = normalizeSearch(search);
   const existing = products.find((product) => product.id === editing);
   const close = () => setEditing("");
-  if (editing === "new" || existing?.details) {
-    return (
-      <CatalogProductForm
-        key={editing}
-        product={existing}
-        suggestions={suggestions}
-        run={run}
-        close={close}
-      />
-    );
+
+  useEffect(() => {
+    if (editing || busy || !opener.current) return;
+    const frame = requestAnimationFrame(() => {
+      const trigger = opener.current;
+      if (!trigger?.isConnected || trigger.matches(":disabled")) return;
+      trigger.focus();
+      opener.current = null;
+    });
+    return () => cancelAnimationFrame(frame);
+  }, [busy, editing]);
+
+  function open(event: MouseEvent<HTMLButtonElement>, productId: string) {
+    opener.current = event.currentTarget;
+    setEditing(productId);
   }
+
   const visible = products.filter(
-    (p) =>
+    (product) =>
       !query ||
       normalizeSearch(
-        [p.name, p.details?.brand, ...p.variants.map((v) => v.sku)].join(" "),
+        [
+          product.name,
+          product.details?.brand || suggestions.showcase[product.asset]?.brand,
+          ...product.variants.map((variant) => variant.sku),
+        ].join(" "),
       ).includes(query),
   );
+
   return (
     <>
       <div className="panel admin-form admin-catalog-controls">
@@ -117,45 +69,91 @@ export function CatalogPanel({
         <button
           type="button"
           className="button dark"
-          onClick={() => setEditing("new")}
+          onClick={(event) => open(event, "new")}
         >
           <Plus size={18} aria-hidden="true" /> افزودن محصول
         </button>
       </div>
-      <p className="demo-banner">
-        قیمت جدید فقط در سفارش‌های بعدی اعمال می‌شود. اطلاعات سفارش‌های قبلی
-        ثابت می‌ماند.
-      </p>
-      {!visible.length && <p className="muted">محصولی پیدا نشد.</p>}
-      {visible.map((product) => (
-        <section key={product.id} className="admin-catalog-product">
-          <div className="panel-title">
-            <h3>{product.name}</h3>
-            {product.details && (
-              <div className="admin-product-status">
-                <span>{product.details.active ? "منتشر شده" : "پیش‌نویس"}</span>
+      {visible.length ? (
+        <ul className="admin-catalog-list" aria-label="محصولات">
+          {visible.map((product) => {
+            const details = product.details;
+            const metadata = details?.volume_ml
+              ? details
+              : suggestions.showcase[product.asset];
+            const color =
+              details?.background_color ??
+              flavorColor({
+                category: metadata?.category ?? "",
+                flavor: metadata?.flavor ?? "",
+              });
+            const image =
+              customProductImage(product, true) ||
+              (product.asset && !product.asset.startsWith("managed-")
+                ? productPoster(product.asset)
+                : undefined);
+            return (
+              <li key={product.id}>
                 <button
-                  className="small-button"
+                  className="admin-catalog-row"
                   type="button"
-                  onClick={() => setEditing(product.id)}
+                  aria-haspopup="dialog"
+                  onClick={(event) => open(event, product.id)}
                 >
-                  ویرایش مشخصات
+                  <span
+                    className="admin-catalog-thumb"
+                    style={{ backgroundColor: color }}
+                  >
+                    {image && (
+                      <img
+                        src={image}
+                        alt=""
+                        width={46}
+                        height={46}
+                        loading="lazy"
+                      />
+                    )}
+                  </span>
+                  <span className="admin-catalog-product">
+                    <strong>{product.name}</strong>
+                    {metadata?.brand && <small>{metadata.brand}</small>}
+                  </span>
+                  <span className="admin-catalog-pack-count">
+                    {number(product.variants.length)} بسته
+                  </span>
+                  <span
+                    className="admin-catalog-status"
+                    data-active={details?.active}
+                  >
+                    {product.id.startsWith("managed-")
+                      ? details?.active
+                        ? "منتشر شده"
+                        : "پیش‌نویس"
+                      : details?.active
+                        ? "سفارش فعال"
+                        : "سفارش غیرفعال"}
+                  </span>
+                  <ChevronLeft size={17} aria-hidden="true" />
                 </button>
-              </div>
-            )}
-          </div>
-          <div className="catalog-grid">
-            {product.variants.map((variant) => (
-              <VariantEditor
-                key={variant.id}
-                variant={variant}
-                productName={product.name}
-                run={run}
-              />
-            ))}
-          </div>
-        </section>
-      ))}
+              </li>
+            );
+          })}
+        </ul>
+      ) : (
+        <p className="muted" role="status">
+          محصولی پیدا نشد.
+        </p>
+      )}
+      {(editing === "new" || existing) && (
+        <CatalogProductForm
+          key={editing}
+          product={existing}
+          suggestions={suggestions}
+          run={run}
+          busy={busy}
+          close={close}
+        />
+      )}
     </>
   );
 }

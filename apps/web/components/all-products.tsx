@@ -1,7 +1,7 @@
 "use client";
 import Link from "next/link";
 import { useMemo, useRef, useState } from "react";
-import { ChevronDown, Search, ShoppingBag, UserRound, X } from "lucide-react";
+import { ChevronDown, Search, X } from "lucide-react";
 import { useCommerce } from "@/lib/use-commerce";
 import { number } from "@/lib/money";
 import {
@@ -17,6 +17,7 @@ import { CartDrawer } from "./cart-drawer";
 import { CatalogCard } from "./catalog-card";
 import { CatalogFiltersPanel } from "./catalog-filters";
 import { CatalogOpening } from "./catalog-opening";
+import { HeaderCommerceActions } from "./header-commerce-actions";
 import { HomeHeader } from "./home-header";
 
 const PAGE_SIZE = 24;
@@ -103,39 +104,13 @@ export function AllProducts({
         navigation={null}
         trackScroll={false}
         action={
-          <div className="catalog-header-actions">
-            <Link
-              href="/orders"
-              className="catalog-header-icon"
-              aria-label="حساب کاربری و سفارش‌های من"
-              title="حساب کاربری و سفارش‌های من"
-            >
-              <UserRound size={20} aria-hidden="true" />
-            </Link>
-            <button
-              className="catalog-header-icon catalog-cart"
-              onClick={(event) => {
-                cartOpener.current = event.currentTarget;
-                setCartOpen(true);
-              }}
-              aria-label="باز کردن سبد خرید"
-              aria-describedby="catalog-cart-status"
-              aria-haspopup="dialog"
-              title="سبد خرید"
-            >
-              <ShoppingBag size={22} aria-hidden="true" />
-              {cartCount > 0 && (
-                <b className="catalog-cart-badge" aria-hidden="true">
-                  {number(cartCount)}
-                </b>
-              )}
-            </button>
-            <span id="catalog-cart-status" className="sr-only" role="status">
-              {cartCount > 0
-                ? `${number(cartCount)} کالا در سبد خرید`
-                : "سبد خرید خالی است"}
-            </span>
-          </div>
+          <HeaderCommerceActions
+            cartCount={cartCount}
+            onOpenCart={(event) => {
+              cartOpener.current = event.currentTarget;
+              setCartOpen(true);
+            }}
+          />
         }
       />
       <main id="main">

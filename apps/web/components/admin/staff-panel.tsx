@@ -254,7 +254,7 @@ export function StaffPassword() {
 
   return (
     <form
-      className="panel admin-form"
+      className="panel admin-form account-form"
       onSubmit={(event) => {
         event.preventDefault();
         void save();

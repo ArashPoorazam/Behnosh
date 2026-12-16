@@ -12,10 +12,31 @@ try {
   });
   page.on("pageerror", (error) => errors.push(error.message));
   await page.goto(base.href, { waitUntil: "domcontentloaded" });
-  const story = page.locator("main > #heritage + #malt-story:last-child");
+  const story = page.locator("main > #malt-story");
+  await expect(
+    page.locator("main > #malt-story + #heritage:last-child"),
+  ).toHaveCount(1);
+  const home = page.locator(".brand-homepage");
+  async function checkBackground(token) {
+    const color = await home.evaluate((el, token) => {
+      const sample = document.createElement("span");
+      sample.style.color = getComputedStyle(el).getPropertyValue(token);
+      return sample.style.color;
+    }, token);
+    await expect(home).toHaveCSS("background-color", color);
+  }
   const controls = story.getByRole("button");
   const bottle = story.locator(".malt-bottle");
   await expect(story).toHaveAttribute("data-motion", "");
+  for (const surface of [
+    story,
+    story.locator(".malt-stage"),
+    page.locator("#heritage"),
+    page.locator("#contact"),
+  ]) {
+    await expect(surface).toHaveCSS("background-color", "rgba(0, 0, 0, 0)");
+    await expect(surface).toHaveCSS("background-image", "none");
+  }
   await expect(page.locator("#behnoush-scale, #behnoush-quality")).toHaveCount(
     0,
   );
@@ -30,6 +51,7 @@ try {
     });
   async function checkChapter(i) {
     await expect.poll(position).toBeCloseTo(i / 2, 2);
+    await checkBackground(["--home-barley", "--home-hops", "--home-honey"][i]);
     await expect(controls.nth(i)).toHaveAttribute("aria-current", "step");
     await expect(story.locator("article").nth(i)).toHaveCSS("opacity", "1");
     await expect(story.locator("article[data-current]")).toHaveCount(1);
@@ -85,6 +107,7 @@ try {
     }
   }
   await page.emulateMedia({ reducedMotion: "reduce" });
+  await checkBackground("--home-cream");
   await expect(controls.first()).toBeHidden();
   for (const article of await story.locator("article").all())
     await expect(article).toHaveCSS("opacity", "1");

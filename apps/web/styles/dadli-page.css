@@ -1,0 +1,527 @@
+.dadli-showroom {
+  --campaign-ink: var(--flavor-ink);
+  --campaign-accent: var(--flavor-ink);
+  --campaign-line: color-mix(in srgb, currentColor 20%, transparent);
+  --campaign-header-surface: var(--flavor-bg);
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr);
+  height: 100svh;
+  padding-inline: max(4.5%, calc((100% - 1320px) / 2));
+  color: var(--flavor-ink);
+  background-color: var(--flavor-bg);
+  background-image:
+    radial-gradient(ellipse at 29% 14%, #fff8, transparent 57%),
+    linear-gradient(155deg, transparent 58%, #fff4);
+  transition:
+    background-color 580ms ease,
+    color 380ms ease;
+  overflow: clip;
+}
+
+.dadli-showroom-layout {
+  --hero-row: 1;
+  --shelf-row: 2;
+  --art-start: 4;
+  --stage-floor: clamp(14px, 4%, 30px);
+  --spotlight-height: min(82%, 466px);
+  --shelf-width: min(94%, 520px);
+  --shelf-bottle: clamp(43px, 8svh, 76px);
+  --shelf-top: 3px;
+  --shelf-deck: calc(var(--shelf-top) + var(--shelf-bottle));
+  position: relative;
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  grid-template-rows: minmax(0, 1fr) auto;
+  padding-block: 9px 14px;
+}
+
+.dadli-display {
+  grid-column: var(--art-start) / -1;
+  grid-row: var(--hero-row);
+  position: relative;
+  display: grid;
+  place-items: center;
+  isolation: isolate;
+}
+
+.dadli-display-halo {
+  position: absolute;
+  width: min(75%, 55svh, 470px);
+  aspect-ratio: 1;
+  border: 1px solid #fff9;
+  border-radius: 50%;
+  background: radial-gradient(circle at 45% 45%, #fff9, #fff2 63%, #fff4);
+  box-shadow: 0 0 0 16px #fff2;
+}
+
+.dadli-display-wordmark {
+  position: relative;
+  color: color-mix(in srgb, currentColor 23%, transparent);
+  font:
+    900 clamp(72px, 11vw, 183px) / 1 Arial,
+    sans-serif;
+  letter-spacing: -0.075em;
+  padding-inline-end: 0.075em;
+  transform: translateY(-12%);
+  user-select: none;
+}
+
+.dadli-display-plinth {
+  position: absolute;
+  inset-inline: 0;
+  inset-block-end: calc(var(--stage-floor) - 7px);
+  width: min(52%, 33svh, 310px);
+  height: clamp(20px, 5svh, 40px);
+  margin-inline: auto;
+  border: 1px solid #fff8;
+  border-radius: 50%;
+  background: linear-gradient(180deg, #fff9, #fff1);
+  box-shadow: 0 10px 24px -11px
+    color-mix(in srgb, currentColor 47%, transparent);
+}
+
+.dadli-display-stage {
+  position: absolute;
+  inset-inline: 0;
+  inset-block-end: var(--stage-floor);
+  width: auto;
+  max-width: 100%;
+  height: var(--spotlight-height);
+  aspect-ratio: 1.24;
+  margin-inline: auto;
+  visibility: hidden;
+  pointer-events: none;
+}
+
+.dadli-display-stage[data-ready="true"] {
+  visibility: visible;
+}
+
+.dadli-showroom-layout:has(.dadli-display-stage[data-ready="true"])
+  .dadli-bottle[data-spotlight="true"] {
+  visibility: hidden;
+}
+
+.dadli-details {
+  grid-column: 1 / var(--art-start);
+  grid-row: var(--hero-row);
+  align-self: center;
+  width: min(100% - 12px, 430px);
+  margin-inline: auto;
+}
+
+.dadli-category {
+  display: block;
+  font-size: 0.875rem;
+  font-weight: 650;
+  margin-block-end: 8px;
+}
+
+.dadli-details .dadli-flavor-name {
+  margin: 0;
+  font-size: clamp(2.5rem, 5vw, 5rem);
+  line-height: 1.24;
+  font-weight: 900;
+  letter-spacing: -0.045em;
+}
+
+.dadli-flavor-name span {
+  display: block;
+  width: fit-content;
+  margin-block-start: 9px;
+  font:
+    700 0.75rem/1.3 Arial,
+    sans-serif;
+  letter-spacing: 0.24em;
+}
+
+.dadli-product-meta {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px 11px;
+  margin: 16px 0 22px;
+  font-size: 0.875rem;
+}
+
+.dadli-product-meta span {
+  display: flex;
+  align-items: center;
+  gap: 11px;
+}
+
+.dadli-product-meta span::before {
+  content: "";
+  width: 3px;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: currentColor;
+}
+
+.dadli-details .brand-purchase {
+  --purchase-gap: 16px;
+  --purchase-padding: 20px;
+  --purchase-line: color-mix(in srgb, currentColor 18%, transparent);
+  display: grid;
+  gap: var(--purchase-gap);
+  margin: 0;
+  padding: var(--purchase-padding);
+  border: 1px solid var(--purchase-line);
+  border-radius: 22px;
+  background: color-mix(in srgb, var(--flavor-bg), white 64%);
+  box-shadow: 0 10px 24px -18px var(--flavor-ink);
+}
+
+.dadli-details .purchase-placeholder {
+  align-content: center;
+  min-height: 212px;
+}
+
+.dadli-details .purchase-placeholder p {
+  margin: 0;
+}
+
+.dadli-details .purchase-placeholder button {
+  justify-self: start;
+}
+
+.dadli-details .brand-pack-options {
+  min-width: 0;
+  margin: 0;
+  gap: 8px;
+}
+
+.dadli-details .brand-pack-options legend {
+  margin-block-end: 8px;
+  padding: 0;
+  font-weight: 650;
+}
+
+.dadli-details .brand-pack-options label {
+  flex: 1 1 0;
+  justify-content: center;
+  min-height: 42px;
+  padding: 5px 10px;
+  border: 1px solid var(--purchase-line);
+  border-radius: 10px;
+  font-size: 0.875rem;
+  line-height: 1.4;
+  background: #fff6;
+}
+
+.dadli-details .brand-pack-options input {
+  flex: none;
+  margin: 0;
+}
+
+.dadli-details .brand-pack-options .is-selected {
+  border-color: currentColor;
+  background: color-mix(in srgb, var(--flavor-bg), white 38%);
+  font-weight: 700;
+}
+
+.dadli-details .brand-price {
+  margin: 0;
+  padding-block-start: var(--purchase-gap);
+  border-block-start: 1px solid var(--purchase-line);
+}
+
+.dadli-details .brand-price > div {
+  display: flex;
+  align-items: baseline;
+  gap: 6px;
+}
+
+.dadli-details .brand-price strong {
+  font-size: 1.875rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.dadli-details .brand-price > span {
+  text-align: end;
+}
+
+.dadli-details .brand-buy-row {
+  gap: 8px;
+}
+
+.dadli-details .brand-quantity {
+  flex-basis: 110px;
+  border-color: var(--purchase-line);
+  border-radius: 10px;
+  background: #fff8;
+}
+
+.dadli-details .brand-quantity button {
+  width: 40px;
+  height: 46px;
+}
+
+.dadli-details .brand-add {
+  min-width: 0;
+  min-height: 48px;
+  padding: 6px 8px;
+  border-radius: 10px;
+  background: var(--flavor-ink);
+  color: #fff;
+  line-height: 1.4;
+}
+
+.dadli-details .brand-add svg {
+  flex: none;
+}
+
+.dadli-details .brand-purchase-note {
+  min-height: 24px;
+  margin-block: calc(6px - var(--purchase-gap)) 0;
+  gap: 8px;
+}
+
+.dadli-details .brand-purchase-error {
+  margin: 0;
+}
+
+.dadli-shelf {
+  grid-column: var(--art-start) / -1;
+  grid-row: var(--shelf-row);
+  position: relative;
+  justify-self: center;
+  display: grid;
+  width: var(--shelf-width);
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+}
+
+.dadli-shelf::before {
+  content: "";
+  position: absolute;
+  inset-inline: 1%;
+  inset-block-start: var(--shelf-deck);
+  height: 1px;
+  background: linear-gradient(
+    90deg,
+    transparent,
+    var(--campaign-line) 10% 90%,
+    transparent
+  );
+  pointer-events: none;
+}
+
+.dadli-shelf-slot {
+  min-width: 0;
+  min-height: max(44px, var(--shelf-deck));
+  padding: 0;
+  border: 0;
+  border-radius: 6px;
+  background: transparent;
+  color: inherit;
+  cursor: pointer;
+}
+
+.dadli-shelf-slot[aria-selected="true"] {
+  /* Keep the active tab in the keyboard order while its bottle is on display. */
+  position: absolute;
+  inset-inline-start: 50%;
+  width: 1px;
+  height: 1px;
+  min-height: 0;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+
+.dadli-showroom-layout:has(
+    .dadli-shelf-slot[aria-selected="true"]:focus-visible
+  )
+  .dadli-display-halo {
+  outline: 2px solid currentColor;
+  outline-offset: 4px;
+}
+
+.dadli-bottle {
+  position: absolute;
+  z-index: 1;
+  grid-column: var(--art-start) / -1;
+  grid-row: var(--shelf-row) / span 1;
+  inset-inline-start: calc(
+    50% + (var(--shelf-column) - 3.5) * var(--shelf-width) / 6
+  );
+  inset-block-start: var(--shelf-top);
+  height: var(--shelf-bottle);
+  width: auto;
+  aspect-ratio: 232 / 861;
+  margin-inline-start: calc(var(--shelf-bottle) * -116 / 861);
+  pointer-events: none;
+}
+
+.dadli-bottle[data-spotlight="true"] {
+  grid-column: var(--art-start) / -1;
+  grid-row: var(--hero-row) / span 1;
+  inset-inline: 0;
+  inset-block: auto var(--stage-floor);
+  height: var(--spotlight-height);
+  margin-inline: auto;
+}
+
+.dadli-bottle[data-in-motion] {
+  z-index: 2;
+}
+
+.dadli-bottle[data-in-motion][data-spotlight="true"] {
+  z-index: 3;
+}
+
+.dadli-bottle img {
+  /* Align using the shared visible bounds of the 800 × 1000 renders. */
+  position: absolute;
+  top: calc(-100% * 62 / 861);
+  left: 50%;
+  width: auto;
+  max-width: none;
+  height: calc(100% * 1000 / 861);
+  transform: translateX(-50%);
+  filter: drop-shadow(4px 5px 4px #27110535);
+}
+
+@media (max-width: 520px), (max-width: 820px) and (min-height: 500px) {
+  .dadli-showroom {
+    padding-inline: 4%;
+  }
+
+  .dadli-showroom-layout {
+    --art-start: 1;
+    --shelf-width: min(100%, 400px);
+    --shelf-bottle: clamp(41px, 7.5svh, 62px);
+    grid-template-rows: minmax(0, 1fr) auto auto;
+    padding-block: 4px 10px;
+  }
+
+  .dadli-display-wordmark {
+    font-size: clamp(58px, 20vw, 118px);
+  }
+
+  .dadli-display-halo {
+    width: auto;
+    height: min(81%, 76vw);
+  }
+
+  .dadli-details {
+    grid-column: 1 / -1;
+    grid-row: 3;
+    width: min(100%, 430px);
+    padding-block-start: 12px;
+  }
+
+  .dadli-category {
+    margin-block-end: 4px;
+  }
+
+  .dadli-details .dadli-flavor-name {
+    font-size: clamp(1.65rem, 7vw, 2.5rem);
+  }
+
+  .dadli-product-meta {
+    margin-block: 7px 9px;
+  }
+}
+
+@media (max-width: 900px), (max-height: 680px) {
+  .dadli-details .brand-purchase {
+    --purchase-gap: 10px;
+    --purchase-padding: 13px;
+    border-radius: 16px;
+  }
+
+  .dadli-details .brand-pack-options legend {
+    margin-block-end: 5px;
+  }
+
+  .dadli-details .brand-pack-options label {
+    padding: 4px 9px;
+    min-height: 34px;
+    font-size: 0.8125rem;
+  }
+
+  .dadli-details .brand-price strong {
+    font-size: 1.5rem;
+  }
+
+  .dadli-details .brand-quantity {
+    flex-basis: 98px;
+  }
+
+  .dadli-details .brand-quantity button {
+    height: 42px;
+    width: 35px;
+  }
+
+  .dadli-details .brand-add {
+    min-height: 44px;
+  }
+
+  .dadli-details .purchase-placeholder {
+    min-height: 170px;
+  }
+}
+
+@media (max-height: 600px) {
+  .dadli-category {
+    margin-block-end: 3px;
+    font-size: 0.75rem;
+  }
+
+  .dadli-details .dadli-flavor-name {
+    font-size: clamp(1.35rem, 5vw, 2.25rem);
+  }
+
+  .dadli-flavor-name span {
+    margin-block-start: 4px;
+    font-size: 0.625rem;
+  }
+
+  .dadli-product-meta {
+    margin-block: 5px 7px;
+    font-size: 0.75rem;
+  }
+}
+
+@media (max-height: 460px) and (min-width: 521px) {
+  .dadli-showroom-layout {
+    padding-block: 2px 7px;
+  }
+
+  .dadli-display-wordmark {
+    font-size: clamp(53px, 11svh, 85px);
+  }
+
+  .dadli-category {
+    display: none;
+  }
+
+  .dadli-details .brand-pack-options legend {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+
+  .dadli-details .brand-pack-options label {
+    gap: 4px;
+    padding-inline: 6px;
+  }
+
+  .dadli-details .brand-purchase {
+    --purchase-gap: 8px;
+    --purchase-padding: 10px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .dadli-showroom,
+  .dadli-details .brand-add {
+    transition: none;
+  }
+
+  .dadli-details .brand-add:hover:not(:disabled) {
+    transform: none;
+  }
+}

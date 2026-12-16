@@ -61,28 +61,36 @@ export function joinCatalog(
     ]),
   );
   const managed = offers.flatMap((offer): CatalogItem[] => {
-    const details = offer.details;
-    if (!details?.active) return [];
+    if (!offer.id.startsWith("managed-") || !offer.details?.active) return [];
     return [
-      {
-        sourceId: offer.id,
-        name: offer.name,
-        brand: details.brand,
-        category: details.category,
-        flavor: details.flavor,
-        packaging: details.packaging,
-        volume: details.volume_ml,
-        offer,
-      },
+      { sourceId: offer.id, offer, ...catalogMetadata(offer, offer.details) },
     ];
   });
   return [
     ...managed,
-    ...entries.map((entry) => ({
-      ...entry,
-      offer: bySource.get(entry.sourceId),
-    })),
+    ...entries.map((entry) => {
+      const offer = bySource.get(entry.sourceId);
+      return {
+        ...entry,
+        ...(offer?.details && catalogMetadata(offer, offer.details)),
+        offer,
+      };
+    }),
   ];
+}
+
+function catalogMetadata(
+  offer: Product,
+  details: NonNullable<Product["details"]>,
+) {
+  return {
+    name: offer.name,
+    brand: details.brand,
+    category: details.category,
+    flavor: details.flavor,
+    packaging: details.packaging,
+    volume: details.volume_ml,
+  };
 }
 export function available(item: CatalogItem) {
   return item.offer?.variants.some((v) => v.active && v.available > 0) ?? false;
@@ -124,7 +132,7 @@ export function filterCatalog(items: CatalogItem[], filters: CatalogFilters) {
   }
   return results;
 }
-export function flavorColor(item: CatalogEntry) {
+export function flavorColor(item: Pick<CatalogEntry, "flavor" | "category">) {
   if (/هلو|انار|توت|آلبالو/.test(item.flavor)) return "#f4dedc";
   if (/پرتقال|انبه/.test(item.flavor)) return "#f8dfbf";
   if (/لیمو|آناناس/.test(item.flavor)) return "#f0edbe";

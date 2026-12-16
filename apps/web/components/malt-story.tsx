@@ -116,7 +116,6 @@ export function MaltStory() {
       aria-labelledby="malt-title"
     >
       <div className="malt-stage">
-        <div className="malt-hops-light" aria-hidden="true" />
         <h2 className="sr-only" id="malt-title">
           از جو تا دلستر
         </h2>

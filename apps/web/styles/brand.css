@@ -591,15 +591,6 @@
   font: 9px Arial;
   letter-spacing: 2px;
 }
-.brand-subheader {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  padding: 20px 6%;
-  background: var(--red);
-  color: var(--paper);
-  font-size: 13px;
-}
 .brand-pending {
   min-height: 65vh;
   text-align: center;
